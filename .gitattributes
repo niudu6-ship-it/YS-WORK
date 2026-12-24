@@ -1,0 +1,8 @@
+# 单文件应用包含内嵌附件，保留原始字节和换行。
+*.html -text
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.md text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
