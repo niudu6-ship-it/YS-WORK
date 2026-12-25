@@ -4,11 +4,21 @@
 
 | 目录或文件 | 用途 |
 | --- | --- |
-| [apps/online](apps/online/) | 线上前端、登录和权限服务、数据库结构、构建工具及测试。参见[构建说明](apps/online/README.md)。 |
+| [apps/online](apps/online/) | 线上前端、登录和权限服务、数据库结构、构建工具及测试。参见[构建说明](apps/online/README.md)和[自托管指南](apps/online/selfhost/README.md)。 |
 | [apps/reserved](apps/reserved/) | [新网址](https://ys-work-awl.pages.dev/)的静态预留页，没有登录和数据接口。 |
 | `项目经营工作台_离线版.html` 和 `images/` | 带原始业务资料的离线工作台，按下方说明打开。 |
 
 **请保持仓库私有。** 不要将仓库根目录、离线 HTML 或 `images/` 发布为公共网站。员工通过工作台账号登录即可，无需获得仓库的读取权限。
+
+## 在自己的设备上运行
+
+[自托管版](apps/online/selfhost/README.md)使用 Node.js 24 和 SQLite，初次初始化为空工作台。它和原线上版分别保存账号、台账及附件。默认只允许本机访问。已登录的员工不会因代码入库自动转到新站。
+
+在仓库根目录执行以下命令，可导出只含线上程序的压缩包，适合复制到自己的服务器。GitHub 的整库下载还会包含离线业务资料。
+
+```sh
+git archive --format=zip --output=YS-WORK-online.zip HEAD:apps/online
+```
 
 ## 线上协作
 

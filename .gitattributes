@@ -6,6 +6,5 @@
 *.md text eol=lf
 .gitignore text eol=lf
 .gitattributes text eol=lf
-# 保持线上程序在不同系统上的构建结果一致。
-apps/online/** text eol=lf
+# 线上程序独立导出时使用其目录内的 .gitattributes。
 apps/reserved/** text eol=lf

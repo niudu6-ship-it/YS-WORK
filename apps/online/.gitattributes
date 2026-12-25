@@ -1,0 +1,3 @@
+# 即使只导出 apps/online 子目录，源码也保持相同换行。
+* text=auto eol=lf
+*.html text eol=lf

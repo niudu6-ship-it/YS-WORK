@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
-const read=file=>fs.readFileSync(file,'utf8');
+const read=file=>fs.readFileSync(file,'utf8').replaceAll('\r\n','\n');
 // Only an explicitly configured Sites checkout needs publishing metadata.
 const config='.openai/hosting.json';
 const configured=fs.existsSync(config);
@@ -11,7 +11,8 @@ const app=read('ui/workbench.html').replace('/* CLOUD_CLIENT */',()=>read('ui/cl
 for (const page of [app,login]) for(const m of page.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))new Function(m[1]);
 const modules=['overview','sales','shipping','ar','projectSummary','purchase','notes','sources','settings'].map((key,i)=>({key,caps:['view',...[[],['edit','export'],['edit','delete','export'],['edit','delete','export'],['edit','delete','export'],['edit','export'],['edit','delete','export'],['import'],[]][i]]}));
 const ship='seq date project number site qty amount processing signer signDate owner returnDays shipmentDetailNumber reimburseDate forklift reimburser vehicle freight note payrollMonth shipmentRemark'.split(' ');
-const header='const MODULES='+JSON.stringify(modules)+', SHIP_COLS='+JSON.stringify(ship)+', LOGIN_HTML='+JSON.stringify(login)+', APP_HTML='+JSON.stringify(app)+';\n';
+const policy='const MODULES='+JSON.stringify(modules)+', SHIP_COLS='+JSON.stringify(ship);
+const header=policy+', LOGIN_HTML='+JSON.stringify(login)+', APP_HTML='+JSON.stringify(app)+';\n';
 const files=['base','identity','access','changes','router'].map(x=>'worker/'+x+'.js');
 // Vendor bcryptjs 3.0.3 from the upstream npm tarball. WebCrypto is available on both runtimes.
 const bcryptSource=read('vendor/bcryptjs/index.js').replace('import nodeCrypto from "crypto";','const nodeCrypto = null;').replace(/^export function/gm,'function').replace('export default {','return {');
@@ -27,5 +28,8 @@ if(manifest){
   fs.rmSync('dist/.openai/hosting.json',{force:true});
 }
 fs.writeFileSync('dist/server/index.js','const BUILD_TAG='+JSON.stringify(tag)+';\n'+worker);
+// The offline initializer reuses the server's permissions without enabling import routes.
+fs.mkdirSync('dist/selfhost',{recursive:true});
+fs.writeFileSync('dist/selfhost/profile.mjs',policy+';\n'+read('worker/base.js')+'\nexport {profileFor};\n');
 console.log({build:tag,bytes:Buffer.byteLength(worker)});
 

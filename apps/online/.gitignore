@@ -8,6 +8,16 @@
 /backups/
 /secrets/
 records.json
+activate.txt
+*.pepper
+*.pem
+*.key
+*.dat
+*.p12
+*.pfx
+.dev.vars*
+*.db-*
+*.zip
 *.tar.gz
 *.log
 *.env

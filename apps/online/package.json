@@ -6,6 +6,8 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node build.mjs && node --test test/*.test.mjs",
-    "preview": "node build.mjs && node test/preview.mjs"
+    "preview": "node build.mjs && node test/preview.mjs",
+    "init:empty": "node build.mjs && node selfhost/cli.mjs init",
+    "start": "node build.mjs && node selfhost/cli.mjs start"
   }
 }
