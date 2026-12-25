@@ -13,6 +13,19 @@
 
 # 浏览器本地数据、账号权限备份和凭据
 /.sites/
+/apps/activation/
+.dev.vars*
+.wrangler/
+.private/
+.local/
+*.db
+*.db-*
+*.sqlite*
+*.dat
+*.crt
+*.jwk
+*.token
+*.secret
 浏览器本地存储备份*/
 Local Storage/
 IndexedDB/

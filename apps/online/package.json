@@ -1,0 +1,11 @@
+{
+  "name": "ys-work-web",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs && node --test test/*.test.mjs",
+    "preview": "node build.mjs && node test/preview.mjs"
+  }
+}
