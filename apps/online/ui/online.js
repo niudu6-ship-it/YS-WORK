@@ -23,16 +23,19 @@
     sources=d.sources;data=model.collect(sources);
     notes=d.notes||{};shippingCategories=d.shippingCategories||[];
     shipmentOwners=d.shipmentOwners||[];shipmentVehicles=d.shipmentVehicles||[];
+    salesAccounts=d.salesAccounts||[];
     summaryFolders=d.projectSummaryFolders||[];summaryAttachments=d.projectSummaryAttachments||{};
     receivableEdits=d.receivableEdits||{};newReceivables=d.newReceivables||[];deletedReceivables=d.deletedReceivables||{};
+    arFieldPreferences={};
+    try{arFieldPreferences=JSON.parse(localStorage.getItem(fieldPrefsKey)||'{}')}catch{arFieldPreferences={}}
     summaryFileTextCache.clear();
+    summaryEditor=null;
     systemUsers=normalizeSystemUsers(cloud.people);
     loggedInUserId=cloud.actor;
     previewUserId=cloud.preview||null;
     if(!authenticatedUser())throw Error('工作台账号不可用，请重新登录。');
-    try{arFieldPreferences=JSON.parse(localStorage.getItem(fieldPrefsKey)||'{}')}catch{arFieldPreferences={}}
-    await procurement.load();
     if(state.categoryId&&!shippingCategories.some(c=>c.id===state.categoryId))state.categoryId=null;
+    await procurement.load();
     if(!canAccessView(state.view))state.dataset=null;
     if(procurement.currentProduct()&&canAccessView('purchase'))renderProductRoute();
     else render()

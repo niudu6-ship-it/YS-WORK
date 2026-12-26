@@ -551,7 +551,11 @@ td.num { font-family:var(--digits); font-size:15px; }
 .dataset-shipments tbody tr.is-selected td { border-bottom-color:#b7dad1; }
 .dataset-shipments tbody tr.is-selected .shipment-freight-type:not(.is-other):not(.is-empty) { background:#d5ede5; border-color:#b2d7cc; }
 .dataset-shipments .row-input { border-color:transparent; background:transparent; }
-.dataset-shipments :is(.row-input-reimburseDate,.row-input-payrollMonth,.row-input-owner,.row-input-vehicle,.row-input-shipmentRemark) { border-color:#dbe6e5; background:#fff; }
+.dataset-shipments :is(.row-input-reimburseDate,.row-input-payrollMonth,.row-input-owner,.row-input-vehicle,.row-input-date,.row-input-project,.row-input-summary,.row-input-shipmentRemark) { border-color:#dbe6e5; background:#fff; }
+.dataset-shipments .row-input-summary { min-width:160px; max-width:280px; }
+.dataset-sales .row-input-summary { min-width:140px; }
+.dataset-sales :is(th[data-col="date"],td[data-col="date"]) { min-width:140px; }
+.dataset-sales .row-input-date { min-width:112px; }
 .dataset-shipments .row-input-reimburseDate { min-width:118px; }
 .dataset-shipments .row-input-payrollMonth { min-width:88px; }
 .dataset-shipments .row-input-qty { min-width:86px; font-weight:700; color:#1f527d; }
@@ -593,7 +597,10 @@ td.num { font-family:var(--digits); font-size:15px; }
 .shipment-period-trigger.is-empty { color:var(--muted); }
 .shipment-owner-trigger { min-width:104px; }
 .shipment-vehicle-trigger { min-width:140px; }
-:is(.shipment-owner-trigger,.shipment-vehicle-trigger) > span:first-child { display:block; overflow:hidden; text-overflow:ellipsis; }
+.shipment-date-trigger { min-width:112px; }
+.shipment-project-trigger { min-width:160px; max-width:280px; }
+.dataset-sales .row-input-account { min-width:120px; max-width:200px; border-color:#dbe6e5; background:#fff; }
+:is(.shipment-owner-trigger,.shipment-vehicle-trigger,.shipment-date-trigger,.shipment-project-trigger,.sales-account-trigger) > span:first-child { display:block; overflow:hidden; text-overflow:ellipsis; }
 .shipment-period-picker.is-owner { width:312px; padding:12px 14px; }
 .shipment-period-picker.is-owner.is-vehicle { width:336px; }
 .owner-picker-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
@@ -773,6 +780,12 @@ td.num { font-family:var(--digits); font-size:15px; }
 .pager .button { min-height:31px; padding:4px 9px; font-size:13px; }
 .pager-top { border-top:0; padding-top:0; flex-wrap:wrap; }
 .pager-top select { min-height:31px; padding-block:4px; font-size:13px; }
+.add-row-tr td { padding:0; background:#f7fbfa; }
+.add-row-button { display:block; width:100%; border:0; border-radius:0; background:transparent; color:var(--teal-dark); font-weight:600; padding:10px 14px; text-align:left; }
+.add-row-button:hover { background:#eaf5f2; }
+.add-row-button span { font-size:15px; margin-right:4px; }
+.data-table tbody tr.is-new-row { background:#f2faf6; }
+.data-table tbody tr.is-new-row:hover { background:#e8f5ee; }
 .detail-note { color:var(--muted); font-size:13px; margin:10px 0 18px; line-height:1.65; }
 .empty { padding:31px 14px; text-align:center; color:var(--muted); font-size:14px; }
 .subcards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0 0 14px; }
@@ -1293,6 +1306,33 @@ dialog.rock-viewer-dialog[open] { display:flex; flex-direction:column; width:min
   .settings-col-panel { padding:12px; }
 }
   [data-view="tianxi"] { display: none !important; }
+/* 发货管理 / 销售日报：列宽横向伸缩（表头右侧把手常显，拖动即可拉宽/收窄整列） */
+.data-table.is-resizable thead th[data-col] { overflow:visible; transition:background .12s; }
+.col-resize-handle { position:absolute; top:0; right:0; width:12px; height:100%; cursor:col-resize; pointer-events:auto; touch-action:none; z-index:7; display:flex; align-items:center; justify-content:center; border-radius:0 3px 3px 0; }
+.col-resize-handle::after { content:""; width:2px; height:52%; border-radius:2px; background:#a2b8b8; box-shadow:0 0 0 1px rgba(255,255,255,.75); transition:background .12s,width .12s,height .12s; }
+.col-resize-handle:hover { background:rgba(23,116,110,.10); }
+.col-resize-handle:hover::after, .col-resize-handle.is-active::after { width:3px; height:76%; background:var(--teal); box-shadow:0 0 0 3px rgba(23,116,110,.14); }
+.data-table.is-resizable thead th[data-col]:has(.col-resize-handle:hover),
+.data-table.is-resizable thead th[data-col]:has(.col-resize-handle.is-active) { background:#e0eeec; color:#12595a; }
+.col-resize-handle:focus-visible { outline:none; }
+body.is-col-resizing, body.is-col-resizing * { cursor:col-resize !important; user-select:none !important; -webkit-user-select:none !important; }
+body.is-col-resizing .data-table.is-resizable tbody td[data-col] { transition:background .12s; }
+.col-resize-badge { position:fixed; transform:translateX(-50%); padding:2px 9px; border-radius:999px; background:#15736d; color:#fff; font:600 12px/1.5 var(--digits); box-shadow:0 4px 12px rgba(10,60,55,.25); pointer-events:none; z-index:9999; white-space:nowrap; }
+.col-resize-badge[hidden] { display:none; }
+/* 发货管理 / 销售日报：与日常应收一致的横向伸拉（表头上方拖动条 + 左侧列固定） */
+@media (min-width: 941px) {
+  .data-table th[data-sticky-col], .data-table td[data-sticky-col] { position:sticky; z-index:2; background:#fff; }
+  .data-table thead th[data-sticky-col] { z-index:6; background:#eff4f4; }
+  .data-table tbody tr:hover td[data-sticky-col] { background:#f7faf9; }
+  .data-table tbody tr.is-selected td[data-sticky-col] { background:#eaf5f2; }
+  .data-table tbody tr.is-selected:hover td[data-sticky-col] { background:#e0f0ec; }
+  .data-table tbody tr.is-new-row td[data-sticky-col] { background:#f2faf6; }
+  .data-table tbody tr.is-new-row:hover td[data-sticky-col] { background:#e8f5ee; }
+  .dataset-shipments tbody tr.is-selected td[data-sticky-col] { background:#e6f4f0; }
+  .dataset-shipments tbody tr.is-selected:hover td[data-sticky-col] { background:#dcf0ea; }
+  .data-table td[data-sticky-edge] { box-shadow:2px 0 0 #e2eded, 10px 0 14px -14px rgba(20,55,55,.45); }
+  .data-table thead th[data-sticky-edge] { box-shadow:2px 0 0 #e2eded, 10px 0 14px -14px rgba(20,55,55,.45), inset 0 -1px 0 #d9e4e4; }
+}
 
 #cloud-status{display:flex;align-items:center;gap:9px;border:0;background:transparent;text-align:left;color:#b8d5d3;min-height:34px;cursor:pointer;font:inherit;font-size:12px}
 #cloud-status:hover{color:#fff}
@@ -1314,10 +1354,9 @@ dialog.rock-viewer-dialog[open] { display:flex; flex-direction:column; width:min
 </style>
 </head>
 <body class="is-locked">
-<div id="auth-gate" class="auth-gate" role="status">
+  <div id="auth-gate" class="auth-gate" role="status">
 <section class="auth-card"><strong>项目经营工作台</strong><p id="boot-message">正在同步工作台数据…</p><a href="/" hidden id="boot-retry">重新加载</a></section></div>
 <aside id="cloud-alert" hidden role="alert">其他人已更新数据。请先复制未保存的内容，关闭编辑窗口后再更新。<button type="button" id="cloud-reload">更新数据</button></aside>
-
   <a class="skip-link" href="#content">跳到主要内容</a>
   <div class="shell">
     <aside class="sidebar">
@@ -1327,8 +1366,10 @@ dialog.rock-viewer-dialog[open] { display:flex; flex-direction:column; width:min
       </div>
       <nav aria-label="工作台导航" class="nav">
         <button data-view="overview"><span aria-hidden="true" class="nav-icon icon-grid"></span>经营总览</button>
-        <button data-view="sales"><span aria-hidden="true" class="nav-icon icon-bars"></span>销售日报</button>
-        <button data-view="shipping"><span aria-hidden="true" class="nav-icon icon-box"></span>发货管理</button>
+        <button aria-controls="sales-nav" aria-expanded="false" data-view="sales"><span aria-hidden="true" class="nav-icon icon-bars"></span>销售日报<span aria-hidden="true" class="nav-chevron"></span></button>
+        <div aria-label="销售日报子菜单" class="subnav" hidden id="sales-nav" role="group"></div>
+        <button aria-controls="shipping-nav" aria-expanded="false" data-view="shipping"><span aria-hidden="true" class="nav-icon icon-box"></span>发货管理<span aria-hidden="true" class="nav-chevron"></span></button>
+        <div aria-label="发货管理子菜单" class="subnav" hidden id="shipping-nav" role="group"></div>
         <button aria-controls="ar-nav" aria-expanded="false" data-view="ar"><span aria-hidden="true" class="nav-icon icon-card"></span>项目应收<span aria-hidden="true" class="nav-chevron"></span></button>
         <div aria-label="项目应收子台账" class="subnav" hidden id="ar-nav" role="group"></div>
         <button aria-controls="projectSummary-nav" aria-expanded="false" data-view="projectSummary"><span aria-hidden="true" class="nav-folder-icon"></span>项目汇总<span aria-hidden="true" class="nav-chevron"></span></button>
@@ -1342,7 +1383,7 @@ dialog.rock-viewer-dialog[open] { display:flex; flex-direction:column; width:min
         <button data-view="settings" aria-controls="settings-nav" aria-expanded="false"><span aria-hidden="true" class="nav-icon icon-gear"></span>系统设置<span class="nav-chevron" aria-hidden="true"></span></button>
         <div id="settings-nav" class="subnav" role="group" aria-label="系统设置子菜单" hidden></div>
       </nav>
-      <button type="button" class="sidebar-footer" id="cloud-status"><i aria-hidden="true"></i><span aria-live="polite">正在连接…</span></button>
+            <button type="button" class="sidebar-footer" id="cloud-status"><i aria-hidden="true"></i><span aria-live="polite">正在连接…</span></button>
     </aside>
     <div class="main-shell">
       <header class="topbar">
@@ -1621,7 +1662,7 @@ try {
   const expandedShipmentSchema = {
     ...legacyShipmentSchema,
     headers:{...legacyShipmentSchema.headers,13:'发货明细编号',14:'叉车费报销时间',15:'金额',16:'报销人',17:'运输车辆',18:'运费',19:'运费说明',20:'工资月份',21:'备注'},
-    fields:{...legacyShipmentSchema.fields,shipmentDetailNumber:13,reimburseDate:14,forklift:15,reimburser:16,vehicle:17,freight:18,note:19,payrollMonth:20,shipmentRemark:21},
+    fields:{...legacyShipmentSchema.fields,shipmentDetailNumber:13,reimburseDate:14,forklift:15,reimburser:16,vehicle:17,freight:18,note:19,payrollMonth:20,shipmentRemark:21,summary:null},
     accept: row => has(row,2) && [3,4,5,13,17,18].some(col => has(row,col)),
   };
 
@@ -1826,7 +1867,7 @@ try {
   'use strict';
   // 数据来源：微信小程序「岩板素色奢石馆」产品目录，按小程序分类层级、货号、花色图与仓库库存原样导入。
   // 图片来自小程序产品图床；库存为查询时的可用数量，实际数量与价格以询价为准。
-
+  globalThis.WorkbenchKlaxCatalog = {"source":"https://klaxslab.com/pc/product.html?id=3","series":[{"id":"9","name":"壁纸布纹系列","title":"返璞归真","desc":"在美学领域，软硬，不仅和谐共生，甚至会带来崭新体验，KLAX壁纸布纹系列，是自然的纹路，也是匠心的传承，每一处与众不同的褶皱纹路，都能赋予岩板特殊的生命力，赋予空间淡泊宁静之感"},{"id":"3","name":"岩石系列","title":"浑然天成","desc":"灰色壁布为原型，叠加多重抽象图案，经典的人字纹、条纹、格纹、十字纹与波点、云纹及回字纹以整齐的切块方式混合搭配，呈现出前卫波普"},{"id":"1","name":"大理石系列","title":"气势恢宏","desc":"溯源文艺复兴时期的大胆创作，以大理石纹的表达，纳山石之趣，造自然之感，诠释高端美学"},{"id":"4","name":"木纹系列","title":"木纹系列","desc":"雅集天地灵气和古今精华的最佳载体，莫过于木材，KLAX结合有机现代主义理念，研发出“森系木纹系列”，用自然木纹打造森系空间"},{"id":"6","name":"水泥系列","title":"水泥系列","desc":"水泥系列"},{"id":"8","name":"色彩系列","title":"色彩系列","desc":"纯色，是艺术，也是情感的期待，KLAX色彩系列，在素简的真我本色基调上化繁为简，让家居生活变得更加纯粹"},{"id":"10","name":"艺术系列","title":"艺术系列","desc":"艺术系列"}],"products":[{"id":"12","name":"青灰平纹","title":"OASIS GREY","seriesId":"9","series":"壁纸布纹系列","color":"灰色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/cgSFdiyLLAlkoq2u5PLQYe.jpg","tex":"images/mDtYyt4cCbs0YPBckR5kRL.jpg"},{"id":"13","name":"褶皱*灰","title":"CRUMPLED GREY","seriesId":"9","series":"壁纸布纹系列","color":"灰色","spec":"1200*2700mm","thick":"6mm","finish":"星钻面","style":"单面","embryo":"K03浅灰","des":"","cover":"images/diK4Dpo5cWt0wLcKHK5Vw1.jpg","tex":"images/sdh2WAspfq3VVOXFtbPYQ3.jpg"},{"id":"16","name":"科恩白","title":"COAN WHITE","seriesId":"9","series":"壁纸布纹系列","color":"白色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/a8tEpZu59vsKlRFdrEzLx5.jpg","tex":"images/Ey60EJVJcZOhdz4wDuhHLF.jpg"},{"id":"18","name":"科恩灰","title":"COAN GREY","seriesId":"9","series":"壁纸布纹系列","color":"灰色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K03浅灰","des":"","cover":"images/QbUvOj88JfntzrTtId24iD.jpg","tex":"images/eLnqlvqzZNnWZfnf8yyzJs.jpg"},{"id":"19","name":"科恩蓝","title":"COAN SAPHIRE","seriesId":"9","series":"壁纸布纹系列","color":"蓝色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K03浅灰","des":"","cover":"images/VWvqzzP3fIbSkLHunklTOC.jpg","tex":"images/uLaVp6BcM7z1wGWpnWDckW.jpg"},{"id":"20","name":"阿尔科斯白","title":"ARKOSE IVORY","seriesId":"9","series":"壁纸布纹系列","color":"黄色","spec":"1200*2700mm","thick":"6mm","finish":"星钻面","style":"随机面","embryo":"K06白色","des":"","cover":"images/1iu3clhbQ6P3z6RjEnsg7Y.jpg","tex":"images/NUAfoOBVasunpwVhbSCNLz.jpg"},{"id":"21","name":"阿尔科斯灰","title":"ARKOSE GREY","seriesId":"9","series":"壁纸布纹系列","color":"灰色","spec":"1200*2700mm","thick":"6mm","finish":"星钻面","style":"随机面","embryo":"K03浅灰","des":"","cover":"images/oHs2RfKmY9UNQlv1LUXd3r.jpg","tex":"images/qHP0bvilbpte0cFwA47Kf2.jpg"},{"id":"22","name":"冰晶白","title":"ICE","seriesId":"9","series":"壁纸布纹系列","color":"白色","spec":"1200*2700mm","thick":"6mm","finish":"星钻面","style":"随机面","embryo":"K06白色","des":"","cover":"images/Shgwrewv8vdhfM9gJM4Zmw.jpg","tex":"images/3D9kllwlkEBfOOcefnavtt.jpg"},{"id":"23","name":"猎豹白","title":"FUR WHITE","seriesId":"9","series":"壁纸布纹系列","color":"白色","spec":"800*2600mm","thick":"9mm","finish":"星钻面","style":"单面","embryo":"K06白色","des":"","cover":"images/hV7tz4fYSnlzyuQtejNp3P.jpg","tex":"images/YIo0VcKPQhW7PnuetLPSOT.jpg"},{"id":"24","name":"猎豹黑","title":"FUR BLACK","seriesId":"9","series":"壁纸布纹系列","color":"黑色","spec":"800*2600mm","thick":"9mm","finish":"星钻面","style":"单面","embryo":"K06白色","des":"","cover":"images/HT04J5cKdlmB2f4DAvmYNi.jpg","tex":"images/f8ArQBLa5YQmtmqMRYDhPH.jpg"},{"id":"25","name":"猎豹棕","title":"FUR BROWN","seriesId":"9","series":"壁纸布纹系列","color":"棕色","spec":"800*2600mm","thick":"9mm","finish":"星钻面","style":"单面","embryo":"K06白色","des":"","cover":"images/wFqJGUcPeq3CO8y8w74yre.jpg","tex":"images/wtCRQUdLGo6yo9i3EtWVFU.jpg"},{"id":"125","name":"褶皱*米白","title":"CRUMPLED CREAM","seriesId":"9","series":"壁纸布纹系列","color":"白色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K07白色","des":"","cover":"images/PQp0SshIqCDUU2decwhMWX.jpg","tex":"images/3MYQffKmf2tXTLfQtNYa0Y.jpg"},{"id":"126","name":"褶皱*米黄","title":"CRUMPLED BEIGE","seriesId":"9","series":"壁纸布纹系列","color":"白色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K07白色","des":"","cover":"images/OMAAQHzWhyvJoV7zvDquV1.jpg","tex":"images/zdRSKzuensblZloifCJa0n.jpg"},{"id":"26","name":"安山岩灰","title":"ANDESITE GRIGIA","seriesId":"3","series":"岩石系列","color":"黑色","spec":"1600*3200mm","thick":"12mm","finish":"肌理面","style":"单面","embryo":"K03黑","des":"","cover":"images/uexBaLx4wgK9n4kh7OoTWl.jpg","tex":"images/JRtCk1qhIJCCAbYlHPkKSx.jpg"},{"id":"27","name":"百伦斯灰","title":"BALANCE GREY","seriesId":"3","series":"岩石系列","color":"灰色","spec":"1600*3200mm","thick":"12mm","finish":"肌理面","style":"单面","embryo":"K03浅灰","des":"","cover":"images/bUrM9RJkjBc1njWZTejbLf.jpg","tex":"images/sMf2pBIRb9VjlQnTxhpfTh.jpg"},{"id":"28","name":"威尔士白","title":"WALES WHITE","seriesId":"3","series":"岩石系列","color":"白色","spec":"1600*3200mm","thick":"12mm","finish":"肌理面","style":"单面","embryo":"K07白色","des":"","cover":"images/TAjh8OW03vrA3txGEn3jRN.jpg","tex":"images/GQ6NGFtz4GBzSFg4as10dB.jpg"},{"id":"29","name":"威尔士灰","title":"WALES GREY","seriesId":"3","series":"岩石系列","color":"灰色","spec":"1600*3200mm","thick":"6mm","finish":"肌理面","style":"单面","embryo":"K03浅灰","des":"","cover":"images/KsLn7fxhjPK7FVHwJK1XKO.jpg","tex":"images/78eyQawoeNoqk8fyf22udS.jpg"},{"id":"30","name":"威尔士黑","title":"WALES BLACK","seriesId":"3","series":"岩石系列","color":"黑色","spec":"1600*3200mm","thick":"12mm","finish":"肌理面","style":"单面","embryo":"K06白色","des":"","cover":"images/sG402n6wnskkzgXiD4SW57.jpg","tex":"images/qoJntT0SqFiYjU1sLRIOJT.jpg"},{"id":"31","name":"澳洲砂岩","title":"AUSTRALIAN SANDSTONE","seriesId":"3","series":"岩石系列","color":"白色","spec":"1600*3200mm","thick":"6mm","finish":"肌理面","style":"单面","embryo":"K06白色","des":"","cover":"images/vsorBE5RCLnO3QaB2rMSQm.jpg","tex":"images/wP5QeYUsdHRO1AjtTTph9X.jpg"},{"id":"32","name":"萨克森","title":"SAXON","seriesId":"3","series":"岩石系列","color":"灰色","spec":"1600*3200mm","thick":"6mm","finish":"肌理面","style":"单面","embryo":"K03浅灰","des":"","cover":"images/ZxqYma3MfXFRuUw9jA602M.jpg","tex":"images/3I2H0nWP2EETNeTkrAUF4c.jpg"},{"id":"33","name":"埃德黑","title":"AGED BLACK","seriesId":"3","series":"岩石系列","color":"黑色","spec":"1600*3200mm","thick":"12mm","finish":"肌理面","style":"单面","embryo":"K03黑","des":"","cover":"images/yg4mRpKk06ymBcFymj3UiE.jpg","tex":"images/FN9iNBylLBcB4ZUYbYyED7.jpg"},{"id":"34","name":"卡特白","title":"KHALITE GOLDEN ECRU","seriesId":"3","series":"岩石系列","color":"白色","spec":"1200*1800mm","thick":"12mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/Qywgh1p6VcQdln3hRN7mn3.jpg","tex":"images/dHv3HiyeSNyvFIjvaoYceH.jpg"},{"id":"35","name":"卡特浅灰","title":"KHALITE IVORY CHAKRA","seriesId":"3","series":"岩石系列","color":"灰色","spec":"1200*1800mm","thick":"12mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/Dja896UaKdPG1nBiUfdkbY.jpg","tex":"images/qAwxRHYg1b9gEkrIsckH3B.jpg"},{"id":"36","name":"卡特灰","title":"KHALITE DANGOLD TAUPE","seriesId":"3","series":"岩石系列","color":"灰色","spec":"1200*1800mm","thick":"12mm","finish":"肌理面","style":"随机面","embryo":"K03浅灰","des":"","cover":"images/L7rhbh2UvmZ3sMgLlMnLuG.jpg","tex":"images/ITot1oBhs6mfSNx9FyCKVg.jpg"},{"id":"37","name":"瓦尔斯米黄","title":"PIETRA DI VALS BEIGE","seriesId":"3","series":"岩石系列","color":"黄色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/BhZPmrzucbwTia1pmcMz9z.jpg","tex":"images/qrtoZvMZEFNsiHJLTtPPtO.jpg"},{"id":"38","name":"奥兰卡","title":"OULANKA BEIGE","seriesId":"3","series":"岩石系列","color":"黄色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/wvom8KgUVUHgo13Om5XmF2.jpg","tex":"images/PZ44DQGoCz11EQYfm3WRO4.jpg"},{"id":"39","name":"卡特白","title":"KHALITE GOLDEN ECRU","seriesId":"3","series":"岩石系列","color":"白色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/duotJpztNs5kJ9e02XUrBl.jpg","tex":"images/FXL5agVtkS3wEYTVEOemcu.jpg"},{"id":"40","name":"卡特浅灰","title":"KHALITE IVORY CHAKRA","seriesId":"3","series":"岩石系列","color":"灰色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/dn3hMS3kw6aDj26Thptpmc.jpg","tex":"images/Ie4y7XJnNOteU0zDqnMuDx.jpg"},{"id":"41","name":"卡特红","title":"KHALITE HIMALA PINK","seriesId":"3","series":"岩石系列","color":"红色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/fXZIhqiZWPZJB9GV0RRsN7.jpg","tex":"images/IqJfnOZei3MgYAN36trbZs.jpg"},{"id":"42","name":"米色砂岩","title":"SANDSTONE BEIGE","seriesId":"3","series":"岩石系列","color":"黄色","spec":"800*2700mm","thick":"9mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/vtYyxsEHBHnnCB4sEILL5T.jpg","tex":"images/NJsljn7i4a0YM3dmz761Q6.jpg"},{"id":"122","name":"卡塞塔灰","title":"Solara Stone cinder","seriesId":"3","series":"岩石系列","color":"灰色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/hvc1jqVmx1f1d1EgE5QDBI.jpg","tex":"images/1lVMnKcyf78VCY0kOeBED6.jpg"},{"id":"123","name":"卡塞塔米黄","title":"Solara Stone beige","seriesId":"3","series":"岩石系列","color":"黄色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/6FNfGxFIxvCZK49nH3qCwq.jpg","tex":"images/71IzgPGIFUsQyNgWhdZfzU.jpg"},{"id":"124","name":"卡塞塔浅灰","title":"Solara Stone ash","seriesId":"3","series":"岩石系列","color":"灰色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/PflGp8GAbAUj0acywmIUtN.jpg","tex":"images/K6DICZOO7mV1MPxxQWYwf4.jpg"},{"id":"73","name":"拿破仑黑","title":"NAPOLEON BLACK","seriesId":"1","series":"大理石系列","color":"黑色","spec":"1600*3200mm","thick":"12mm","finish":"肌理面","style":"随机面","embryo":"K03黑","des":"","cover":"images/iPgYP93pUF2VI5JBJMydrG.jpg","tex":"images/Nzv2n6jIZIEEZ1ttsXD27e.jpg"},{"id":"74","name":"顶级卡拉白","title":"CALACATTA WHITE ROYAL","seriesId":"1","series":"大理石系列","color":"白色","spec":"1600*3200mm","thick":"12mm","finish":"肌理面","style":"随机面","embryo":"K07白色","des":"","cover":"images/TsCunM79t1gSDNSn9CqKCB.jpg","tex":"images/rHtsp7DQpqq3CSWh9VY965.jpg"},{"id":"75","name":"宝格丽黑","title":"BULGARI BLACK","seriesId":"1","series":"大理石系列","color":"黑色","spec":"1600*3200mm","thick":"12mm","finish":"肌理面","style":"2片一组万向连纹","embryo":"K07白色","des":"","cover":"images/e2r5viQwnl3oBtqpXm1KWi.jpg","tex":"images/KSBxNn3twxCjOeoUQfyYZT.jpg"},{"id":"76","name":"雪山银狐","title":"JOKUL SILVER WHITE","seriesId":"1","series":"大理石系列","color":"绿色","spec":"1600*3200mm","thick":"12mm","finish":"肌理面","style":"随机面","embryo":"K07白色","des":"","cover":"images/n2qyqy6R4RRJ4GnnAhwMKz.jpg","tex":"images/vQmQfoBJ6Q8zV8tPQNE7GK.jpg"},{"id":"77","name":"罗马洞石","title":"ROMA TRAVERTINE","seriesId":"1","series":"大理石系列","color":"黄色","spec":"1600*3200mm","thick":"12mm","finish":"肌理面","style":"随机面","embryo":"K07白色","des":"","cover":"images/RZARWkJga9LCk8U65J0WP3.jpg","tex":"images/RZx5SsSIeZk7y1gl8cUedo.jpg"},{"id":"78","name":"皇家冰川白","title":"CALACATTA  GLACIER WHITE","seriesId":"1","series":"大理石系列","color":"白色","spec":"1600*3200mm","thick":"12mm","finish":"肌理面","style":"2片一组固定连纹","embryo":"k07白色","des":"","cover":"images/6RZ3jdsQytbUYHOanxYTwU.jpg","tex":"images/BBuJgNZRBwXBhdwiHGD7pm.jpg"},{"id":"79","name":"巴西翡翠","title":"GREEN LAVRAS","seriesId":"1","series":"大理石系列","color":"绿色","spec":"1600*3200mm","thick":"12mm","finish":"肌理面","style":"连纹AB面","embryo":"K07白色","des":"","cover":"images/YmFYgj7ScEW2N2X4tjUhzL.jpg","tex":"images/exU6NfHgcMtE7nXl03a6sy.jpg"},{"id":"80","name":"爱马仕灰","title":"HERMES GREY","seriesId":"1","series":"大理石系列","color":"灰色","spec":"1600*3200mm","thick":"12mm","finish":"肌理面","style":"随机面","embryo":"K03浅灰","des":"","cover":"images/4upRPHUVkfjKPYrMxeZ1PK.jpg","tex":"images/gUW6NMIt1yPZu9JRQYchMz.jpg"},{"id":"81","name":"卡拉卡塔金","title":"CALACATTA GOLD","seriesId":"1","series":"大理石系列","color":"白色","spec":"1600*3200mm","thick":"12mm","finish":"丝绒面","style":"3片一组万向连纹","embryo":"K07白色","des":"","cover":"images/pA4G11l1lc8Irmf1aMeEGs.jpg","tex":"images/y1zeDPNRElYuOvsQuzHaaV.jpg"},{"id":"82","name":"阿拉贝白","title":"ARABECSATO CORCHIA","seriesId":"1","series":"大理石系列","color":"白色","spec":"1600*3200mm","thick":"12mm","finish":"丝绒面","style":"单面","embryo":"K07白色","des":"","cover":"images/bJkg531NwiBKpHgfPw9IIn.jpg","tex":"images/CGTB9E0QOdrrHDGdIgOQiC.jpg"},{"id":"83","name":"宝纳金","title":"CALACATTA PAONAZZO","seriesId":"1","series":"大理石系列","color":"白色","spec":"1600*3200mm","thick":"12mm","finish":"丝绒面","style":"单面","embryo":"K07白色","des":"","cover":"images/Kl8b6XcpLnDaGpz57ut3zv.jpg","tex":"images/zOuLyvJFmF1q2fwENljevj.jpg"},{"id":"84","name":"极致白","title":"CALACATTA EXTRA","seriesId":"1","series":"大理石系列","color":"白色","spec":"1600*3200mm","thick":"12mm","finish":"丝绒面","style":"单面","embryo":"K07白色","des":"","cover":"images/scy2DcD5p9D4wdnWHdRtfY.jpg","tex":"images/xtIHEmcwaD68Xk3iRPh52F.jpg"},{"id":"85","name":"欧士白","title":"OCHIR WHITE","seriesId":"1","series":"大理石系列","color":"白色","spec":"1600*3200mm","thick":"12mm","finish":"丝绒面","style":"单面","embryo":"K07白色","des":"","cover":"images/AIZcPRaGUJTepeHcsYIbdb.jpg","tex":"images/52zjWdzlcLasbtQdXDVV9N.jpg"},{"id":"86","name":"撒丁硕石","title":"BRECCIA SARDA GREY","seriesId":"1","series":"大理石系列","color":"灰色","spec":"1600*3200mm","thick":"6mm","finish":"肌理面","style":"3片一组万向连纹","embryo":"K03浅灰","des":"","cover":"images/bS2hAYECBUioz4PjEzE2k9.jpg","tex":"images/QmpIdE9LKAIA5UbStpYVDW.jpg"},{"id":"87","name":"流金岁月","title":"ELEGANT WHITE","seriesId":"1","series":"大理石系列","color":"白色","spec":"1600*3200mm","thick":"6mm","finish":"肌理面","style":"3片一组万向连纹","embryo":"K06白色","des":"","cover":"images/skpFvsYbeV8TpfDSqXGClG.jpg","tex":"images/Zu2ExsLCgKTLLKkhPWdb3y.jpg"},{"id":"88","name":"顶级雪花白","title":"STATUARIO EXTRA","seriesId":"1","series":"大理石系列","color":"白色","spec":"1600*3200mm","thick":"6mm","finish":"肌理面","style":"3片一组万向连纹","embryo":"K07白色","des":"","cover":"images/TgpnjF7rJ50Oy5lzQgTQAT.jpg","tex":"images/fkY7yxWq1IsfzlNaeuZiGC.jpg"},{"id":"89","name":"卡斯贝克","title":"KAZBEGI","seriesId":"1","series":"大理石系列","color":"混色","spec":"1600*3200mm","thick":"6mm","finish":"肌理面","style":"3片一组万向连纹","embryo":"K03浅灰","des":"","cover":"images/2NY7hnamhx3WVVQiT2f2Tw.jpg","tex":"images/6JpTv3K3m28nNvXP4yI8KA.jpg"},{"id":"90","name":"顶级鱼肚白","title":"CALACATTA WHITE EXTRA","seriesId":"1","series":"大理石系列","color":"白色","spec":"1600*3200mm","thick":"6mm","finish":"肌理面","style":"6片一组固定连纹","embryo":"K06白色","des":"","cover":"images/4tifcWrbPDpeFCSrezvAJw.jpg","tex":"images/TdJeRfCetwRytLUPoUDtjV.jpg"},{"id":"91","name":"冰川印象","title":"CALACATTA PREZIOSO EXTRA","seriesId":"1","series":"大理石系列","color":"白色","spec":"1600*3200mm","thick":"12mm","finish":"丝绒面","style":"3片一组万向连纹","embryo":"K07白色","des":"","cover":"images/l0Ek0PakAAvZjduJwzKtBI.jpg","tex":"images/M9YDDN5Ul9YPC2rze6BrzM.jpg"},{"id":"92","name":"厄尔巴灰","title":"ELBA GREY","seriesId":"1","series":"大理石系列","color":"灰色","spec":"1600*3200mm","thick":"12mm","finish":"星钻面","style":"随机面","embryo":"K03浅灰","des":"","cover":"images/PfVOHO6iqs6IjQluS8znhb.jpg","tex":"images/ddoiHLIRuJeNOGTDLBdpMt.jpg"},{"id":"93","name":"香格里拉金","title":"SHANGRI LA GOLD","seriesId":"1","series":"大理石系列","color":"白色","spec":"1200*1800mm","thick":"12mm","finish":"肌理面","style":"6片一组固定连纹","embryo":"K06白色","des":"","cover":"images/5pSPLKn7ZEnQjfdIfRMtaA.jpg","tex":"images/mTx9ah6EPatHiv6wgPVo2p.jpg"},{"id":"94","name":"玛瑙黄玉","title":"AGATE TOPAZ","seriesId":"1","series":"大理石系列","color":"黄色","spec":"1200*1800mm","thick":"12mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/V2sQnK4eMa5UPfc5AMeUsy.jpg","tex":"images/RdpZSKz2xqvvQYC7HM6hxL.jpg"},{"id":"95","name":"白杨灰","title":"ASPEN GREY","seriesId":"1","series":"大理石系列","color":"白色","spec":"1200*1800mm","thick":"12mm","finish":"肌理面","style":"6片一组万向连纹","embryo":"K06白色","des":"","cover":"images/dRBC2UP2OxM37tdK1zrnIR.jpg","tex":"images/beCu5YeBGnRGJyDvdgCgeZ.jpg"},{"id":"96","name":"雅云灰","title":"YAWE GREY","seriesId":"1","series":"大理石系列","color":"灰色","spec":"1200*1800mm","thick":"12mm","finish":"肌理面","style":"3片一组万向连纹","embryo":"K06白色","des":"","cover":"images/6xXVlHYfP7CUy6L3dD4PaF.jpg","tex":"images/lh7AU6Q2TBn5bUd0mpunwB.jpg"},{"id":"97","name":"拿破仑黑","title":"NAPOLEON BLACK","seriesId":"1","series":"大理石系列","color":"黑色","spec":"1200*1800mm","thick":"12mm","finish":"肌理面","style":"随机面","embryo":"K03黑","des":"","cover":"images/dWyxv5PfcRlqWZSywbBxeW.jpg","tex":"images/wACM1gOTiuwEmT0pDN2muR.jpg"},{"id":"98","name":"奥斯塔","title":"AOSTA","seriesId":"1","series":"大理石系列","color":"灰色","spec":"1200*1800mm","thick":"12mm","finish":"肌理面","style":"6片一组万向连纹","embryo":"K03浅灰","des":"","cover":"images/a2ee1T9ZYk0CxbJXCuB3c4.jpg","tex":"images/c1wgb4NJKp2cRw0MM8wiaS.jpg"},{"id":"99","name":"卡拉卡塔白","title":"CALACATTA PALACE WHITE","seriesId":"1","series":"大理石系列","color":"白色","spec":"1200*2700mm","thick":"6mm","finish":"丝绒面","style":"3片一组万向连纹","embryo":"K06白色","des":"","cover":"images/8RZAvK0xf1gvYFs9fTnemZ.jpg","tex":"images/Po0kdRr0UgNZbL7qw7o1gn.jpg"},{"id":"100","name":"罗马洞石","title":"ROMA TRAVERTINE","seriesId":"1","series":"大理石系列","color":"黄色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/CJ3Ru7y7wclJsg0CknbA3g.jpg","tex":"images/6MLfMpY4u4uFhqbo1KTOtA.jpg"},{"id":"101","name":"卡拉拉金","title":"CALACATTA ROYAL","seriesId":"1","series":"大理石系列","color":"白色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"2片一组万向连纹","embryo":"K06白色","des":"","cover":"images/FLT0WFGDPXaSe5J6OlGHel.jpg","tex":"images/Qn5WiT36tW250Sy9LYLqYU.jpg"},{"id":"102","name":"卡拉卡塔绿","title":"CALACATTA GREEN","seriesId":"1","series":"大理石系列","color":"白色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"2片一组万向连纹","embryo":"K06白色","des":"","cover":"images/rVQrlSxUkz1yejMVHs8hZD.jpg","tex":"images/AWuFSh7rPOAO5vuTr0nJKh.jpg"},{"id":"103","name":"香雪梅","title":"CALACATTA NEVE","seriesId":"1","series":"大理石系列","color":"白色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"2片一组万向连纹","embryo":"K06白色","des":"","cover":"images/KM3iDYLJg5buOzsr5KeuKD.jpg","tex":"images/fvla5ZRGDChXMkGs073oa6.jpg"},{"id":"104","name":"保加利亚灰","title":"BULGARIA GREY","seriesId":"1","series":"大理石系列","color":"灰色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/E2ccKj0GRF8ISUGJTjsgX4.jpg","tex":"images/F8UYXL5a8JFl3E1KOb6aUB.jpg"},{"id":"105","name":"拿破仑黑","title":"NAPOLEON BLACK","seriesId":"1","series":"大理石系列","color":"黑色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/GZbqzip6VEfnXS4JeLtA8m.jpg","tex":"images/AxYIuIWZdba9fb0MpkJSON.jpg"},{"id":"106","name":"宝格丽黑","title":"BULGARI BLACK","seriesId":"1","series":"大理石系列","color":"白色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"2片一组万向连纹","embryo":"k07白色","des":"","cover":"images/UHfJ0zjEnzLgOkocuSyG1x.jpg","tex":"images/KoEO8qwyrP8Sf5CdvkTpjD.jpg"},{"id":"107","name":"阿尔卑斯白","title":"WHITE ALPINUS GRANITE","seriesId":"1","series":"大理石系列","color":"混色","spec":"1200*2700mm","thick":"6mm","finish":"亮光面","style":"随机面","embryo":"K06白色","des":"","cover":"images/dIaJfUyHXTIRpiPdFWHWbw.jpg","tex":"images/IPXAUAVuFnvkEg5beQbcmh.jpg"},{"id":"108","name":"美杜莎","title":"SILK ROAD","seriesId":"1","series":"大理石系列","color":"混色","spec":"1200*2700mm","thick":"6mm","finish":"亮光面","style":"随机面","embryo":"K06白色","des":"","cover":"images/mL9I80ZiP9N90iej8rEsUh.jpg","tex":"images/yNv88GBsC5ZHECJl6GhcpF.jpg"},{"id":"109","name":"捷特黑","title":"BLACK AGATE JET MARBLE","seriesId":"1","series":"大理石系列","color":"混色","spec":"1200*2700mm","thick":"6mm","finish":"亮光面","style":"随机面","embryo":"K06白色","des":"","cover":"images/01iRa1vhkrxOw6mvma3W2Y.jpg","tex":"images/Cqufmcjgu4ea7G2pjmB5ty.jpg"},{"id":"110","name":"佛罗伦萨灰","title":"FLORENCE GREY","seriesId":"1","series":"大理石系列","color":"黄色","spec":"1200*2700mm","thick":"6mm","finish":"亮光面","style":"3片一组固定连纹","embryo":"K06白色","des":"","cover":"images/rsdwq7vOW589N3vcWldevX.jpg","tex":"images/8Iau1vf75wTwBHZXWMejT8.jpg"},{"id":"111","name":"黑金木化石","title":"BOSPHORUS GOLD","seriesId":"1","series":"大理石系列","color":"黑色","spec":"1200*2700mm","thick":"6mm","finish":"亮光面","style":"随机面","embryo":"K06白色","des":"","cover":"images/XKwyfKB0DTnzEGPfog5D51.jpg","tex":"images/QXGcJrid6oL4v9KJnmwkvv.jpg"},{"id":"112","name":"寒江雪","title":"NEVE FREDDA WHITE","seriesId":"1","series":"大理石系列","color":"白色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/icJ5OEUJHGe4WDiqq7Wqwl.jpg","tex":"images/8FYplXOn8IkMn6mokxNo94.jpg"},{"id":"113","name":"普洛斯","title":"PULLOS","seriesId":"1","series":"大理石系列","color":"灰色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"3片一组万向连纹","embryo":"K06白色","des":"","cover":"images/rHxo5YyOLMpVX4p74FNHIF.jpg","tex":"images/zw1mnEYf6VTss1YBcWA7jw.jpg"},{"id":"114","name":"纳维亚","title":"NAEVIA WHITE","seriesId":"1","series":"大理石系列","color":"白色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"3片一组万向连纹","embryo":"K06白色","des":"","cover":"images/JSKcgcMCNWg6jeYJWDZbHH.jpg","tex":"images/9aMDkj0L2CXaN8Ca4ryBrw.jpg"},{"id":"115","name":"雅云灰","title":"YAWE GREY","seriesId":"1","series":"大理石系列","color":"灰色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"3片一组万向连纹","embryo":"K07白色","des":"","cover":"images/8x1HHPzofKZmYNjvAUPlaB.jpg","tex":"images/MpHS6SHchPJcp7mhGmVIq6.jpg"},{"id":"116","name":"卡塔金","title":"CALACATTA ORO","seriesId":"1","series":"大理石系列","color":"黄色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/nxXAOyMENkXhIUmq89tqJW.jpg","tex":"images/7LlqRRltVUaEllIKRIXgzr.jpg"},{"id":"120","name":"芬迪白","title":"Cumulus Stone","seriesId":"1","series":"大理石系列","color":"白色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"3片一组万向连纹","embryo":"K07白色","des":"","cover":"images/aPXXltun0sdsyalGmfhXvE.jpg","tex":"images/Kbx93dsuwwyZ19hQu28aHw.jpg"},{"id":"129","name":"水墨江南","title":"Zen Mist","seriesId":"1","series":"大理石系列","color":"混色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"连纹AB面","embryo":"K07白色","des":"","cover":"images/u3LcwQmvJUPR3BjaqAUDtp.jpg","tex":"images/ZGtnC41Bu53NuqHCjW0Tds.jpg"},{"id":"130","name":"细线白","title":"Nebula Grey","seriesId":"1","series":"大理石系列","color":"白色","spec":"1600*3200mm","thick":"6mm","finish":"肌理面","style":"连纹AB面","embryo":"K07白色","des":"","cover":"images/qkWSngTt12tPjHSalLwAPc.jpg","tex":"images/IiBFInaY6m7JZ6WYdWHdtA.jpg"},{"id":"131","name":"鱼肚金","title":"Apuano oro","seriesId":"1","series":"大理石系列","color":"白色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"2片一组左右连纹","embryo":"K07白色","des":"","cover":"images/E5m3jmBrt54YPtmso2JMR1.jpg","tex":"images/7sDfw1NN0juRbJn1UVO9g6.jpg"},{"id":"46","name":"北美胡桃","title":"NORTH AMERICAN WALNUT","seriesId":"4","series":"木纹系列","color":"棕色","spec":"1600*3200mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/qtWy2Rj7HdkTQ8ruT3Hh4a.jpg","tex":"images/crhmPtZbjZwkHquzpwmJv9.jpg"},{"id":"57","name":"水磨浅灰","title":"TERRAZZO LIGHT GREY","seriesId":"6","series":"水泥系列","color":"灰色","spec":"1600*3200mm","thick":"12mm","finish":"肌理面","style":"随机面","embryo":"K03浅灰","des":"","cover":"images/FPDpw4p0ck4z1IhYCqIR04.jpg","tex":"images/STRJ7RRIIR2KZjjCvGBvJ8.jpg"},{"id":"58","name":"珠贝白","title":"PEARL WHITE","seriesId":"6","series":"水泥系列","color":"白色","spec":"1600*3200mm","thick":"12mm","finish":"肌理面","style":"随机面","embryo":"K07白色","des":"","cover":"images/7P1OII36QMPa5iebazi64q.jpg","tex":"images/2AANv4EGPBbpyELq83ylPv.jpg"},{"id":"59","name":"尼罗黑","title":"BASALTO NERO","seriesId":"6","series":"水泥系列","color":"黑色","spec":"1600*3200mm","thick":"12mm","finish":"肌理面","style":"单面","embryo":"K03黑","des":"","cover":"images/Kg0YUAIXHMVBUbRDFZsbHi.jpg","tex":"images/FqWgeNU2kwhBtYZ0HXBC9y.jpg"},{"id":"60","name":"尼奥黑","title":"NEODY OXYD","seriesId":"6","series":"水泥系列","color":"黑色","spec":"1600*3200mm","thick":"12mm","finish":"肌理面","style":"随机面","embryo":"K03黑","des":"","cover":"images/ArrUAUnGMlD3LOG7WhOrPM.jpg","tex":"images/de5cqwpQwIyjO8Y7rDQFoQ.jpg"},{"id":"61","name":"兰杜拉灰","title":"LANDULAGREY","seriesId":"6","series":"水泥系列","color":"灰色","spec":"1600*3200mm","thick":"12mm","finish":"星钻面","style":"随机面","embryo":"K03浅灰","des":"","cover":"images/GieXB9pm9FnrmA1kCpuozm.jpg","tex":"images/cipmHfye068To3EF45RzJP.jpg"},{"id":"63","name":"波士顿灰","title":"BOSTON GREY","seriesId":"6","series":"水泥系列","color":"黑色","spec":"1600*3200mm","thick":"12mm","finish":"星钻面","style":"随机面","embryo":"K03浅灰","des":"","cover":"images/n4W3xhZA0LavZR0SHecOBQ.jpg","tex":"images/tXK4mpvsWM8AyuG6MBYTcj.jpg"},{"id":"64","name":"西西里黑","title":"LAVA SICILIANA","seriesId":"6","series":"水泥系列","color":"黑色","spec":"1600*3200mm","thick":"12mm","finish":"肌理面","style":"单面","embryo":"K03黑","des":"","cover":"images/isNZhLM6CFIUtGqPzytibL.jpg","tex":"images/xcLkAWmynB9YvOAFYZJfm0.jpg"},{"id":"65","name":"奥爵白","title":"PURE SILVER BEIGE","seriesId":"6","series":"水泥系列","color":"白色","spec":"1200*1800mm","thick":"12mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/DDxdeFTPOra7VjgirQ94R0.jpg","tex":"images/9PrDq1P7RtJpE5NV3jEWG0.jpg"},{"id":"66","name":"奥爵灰","title":"PURE SILVER GREY","seriesId":"6","series":"水泥系列","color":"灰色","spec":"1200*1800mm","thick":"12mm","finish":"肌理面","style":"随机面","embryo":"K03浅灰","des":"","cover":"images/VdggcJg89lMNsLo3xTnTjy.jpg","tex":"images/RxAOVLynmCOFHqd4jJgrrh.jpg"},{"id":"67","name":"宝缇嘉米黄","title":"BOTTEGA BEIGE","seriesId":"6","series":"水泥系列","color":"黄色","spec":"1200*1800mm","thick":"12mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/N5sOHd0X1q3FinTb73uz6q.jpg","tex":"images/XvvSysTypLODvaEVbtGzD2.jpg"},{"id":"68","name":"水磨灰","title":"TERRAZZO GREY","seriesId":"6","series":"水泥系列","color":"灰色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K07白色","des":"","cover":"images/tOv76BkzbaHEDupBrR9uYH.jpg","tex":"images/ojUtSCoW9DTocVmTeTVze2.jpg"},{"id":"69","name":"水磨黄","title":"TERRAZZO BEIGE","seriesId":"6","series":"水泥系列","color":"黄色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/SwmRtulsRpNYJVopxbM7d8.jpg","tex":"images/TrOTrWJnT6VlKBhfGWfd4G.jpg"},{"id":"70","name":"叶蜡石","title":"PIETRA DI GERUSALEMME","seriesId":"6","series":"水泥系列","color":"黄色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/FqPWStCQAyxZUKQzeG4Mqh.jpg","tex":"images/zXDaTo73wNzE2Pj8czB45Y.jpg"},{"id":"71","name":"宝缇嘉米黄","title":"BOTTEGA BEIGE","seriesId":"6","series":"水泥系列","color":"黄色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/6AIEq4RA6ZnCO6lNgeSYWl.jpg","tex":"images/zBDqeiogdwGejmakWf8pSX.jpg"},{"id":"72","name":"宝缇嘉灰","title":"宝缇嘉灰","seriesId":"6","series":"水泥系列","color":"灰色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K03中灰","des":"","cover":"images/ijJUvTO9hUb4qxxBa0VBs1.jpg","tex":"images/PWRyqOGeejAnL8xYblL4O8.jpg"},{"id":"117","name":"微水泥*莹白","title":"CRYSTAL WHITE","seriesId":"6","series":"水泥系列","color":"白色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K07白色","des":"","cover":"images/Jjg3N5ceVf1YXOymN0CcAS.jpg","tex":"images/NxBSF9U4ROgMhj6ZEWKXyh.jpg"},{"id":"118","name":"微水泥*月白","title":"MOONLIGHT WHITE","seriesId":"6","series":"水泥系列","color":"黄色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/QqAUcMkn7QOBtJXMwOrzVP.jpg","tex":"images/QqAUcMkn7QOBtJXMwOrzVP.jpg"},{"id":"119","name":"微水泥*雅灰","title":"ELEGANT GREY","seriesId":"6","series":"水泥系列","color":"灰色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/2MtYejofZokJPK9VmktgvB.jpg","tex":"images/eC2ReTqlALriEMCWJEh4VG.jpg"},{"id":"47","name":"纯净白","title":"PURE WHITE","seriesId":"8","series":"色彩系列","color":"白色","spec":"1600*3200mm","thick":"12mm","finish":"丝绒面","style":"单面","embryo":"K07白色","des":"","cover":"images/cn683fQkeIpmT1nxGCntQE.jpg","tex":"images/HLtn1Fbgf0wGHygVnNpgBc.jpg"},{"id":"48","name":"铁锚灰","title":"KLAXICEM ANCHOR GREY","seriesId":"8","series":"色彩系列","color":"灰色","spec":"1600*3200mm","thick":"12mm","finish":"星钻面","style":"随机面","embryo":"K03浅灰","des":"","cover":"images/aODnElgwDoJzkFXOgNh0YV.jpg","tex":"images/c2fZ1V9jXegIk4H2WNVYzZ.jpg"},{"id":"49","name":"清杏色","title":"KLAXICEM PALE ALMOND","seriesId":"8","series":"色彩系列","color":"黄色","spec":"1200*2700mm","thick":"6mm","finish":"星钻面","style":"随机面","embryo":"K06白色","des":"","cover":"images/zVRBrEfAF5nSpoOpt24UxV.jpg","tex":"images/1HB6Nmj8KIJWzbpXByzNLo.jpg"},{"id":"50","name":"烟灰褐","title":"KLAXICEM SMOCKY TAUPE","seriesId":"8","series":"色彩系列","color":"棕色","spec":"1200*2700mm","thick":"6mm","finish":"星钻面","style":"随机面","embryo":"K03浅灰","des":"","cover":"images/EDIebkiRDsZwi4u7DCSSjP.jpg","tex":"images/8cYTp5heTlYiDpD1CkJkGi.jpg"},{"id":"51","name":"海豹灰","title":"KLAXICEM SEAL GREY","seriesId":"8","series":"色彩系列","color":"灰色","spec":"1200*2700mm","thick":"6mm","finish":"星钻面","style":"随机面","embryo":"K03浅灰","des":"","cover":"images/IlxrHnnu2fxU1bKup3XveD.jpg","tex":"images/yIJHYc45aI85c9IrXYVp0C.jpg"},{"id":"52","name":"铁锚灰","title":"KLAXICEM ANCHOR GREY","seriesId":"8","series":"色彩系列","color":"灰色","spec":"1200*2700mm","thick":"6mm","finish":"星钻面","style":"随机面","embryo":"K03中灰","des":"","cover":"images/kzCDnQVtOxTH5nhA0XDak6.jpg","tex":"images/jq5n37cbnlApqxiQ1elhHL.jpg"},{"id":"53","name":"木炭灰","title":"KLAXICEM CHARCOAL GREY","seriesId":"8","series":"色彩系列","color":"灰色","spec":"1200*2700mm","thick":"6mm","finish":"星钻面","style":"随机面","embryo":"K06中灰","des":"","cover":"images/wabMPUPxlO5p8yk2EhNYhM.jpg","tex":"images/1owLqJC57zZpgeXE0kId4F.jpg"},{"id":"54","name":"赤褐色","title":"KLAXICEM REDDISH MAHOGANY","seriesId":"8","series":"色彩系列","color":"棕色","spec":"1200*2700mm","thick":"6mm","finish":"星钻面","style":"随机面","embryo":"K03中灰","des":"","cover":"images/NlKAK3rCbHikVXTNP1FZDv.jpg","tex":"images/M0KxEIVtnyoSj4LwOqpPBN.jpg"},{"id":"55","name":"森林绿","title":"KLAXICEM FOREST GREEN","seriesId":"8","series":"色彩系列","color":"绿色","spec":"1200*2700mm","thick":"6mm","finish":"星钻面","style":"随机面","embryo":"K03中灰","des":"","cover":"images/3UbaCQtskWzPcagmQdGIn6.jpg","tex":"images/4BIAPMwK2I2d5SFM4NSRPR.jpg"},{"id":"56","name":"象牙白","title":"IVORY","seriesId":"8","series":"色彩系列","color":"白色","spec":"800*2700mm","thick":"9mm","finish":"星钻面","style":"单面","embryo":"k07白色","des":"","cover":"images/dfqB0vjfhWOMCCUOMeNoQl.jpg","tex":"images/XslRkY5bj7XWJQHUnNVrz1.jpg"},{"id":"43","name":"莫奈花园","title":"MONET GARDEN","seriesId":"10","series":"艺术系列","color":"混色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/XvkzkNZrZgGvDykur0L5wk.jpg","tex":"images/B4qX7IVHC7R4ntR2xpLhqN.jpg"},{"id":"44","name":"棱镜空间","title":"PRISM","seriesId":"10","series":"艺术系列","color":"混色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K03浅灰","des":"","cover":"images/bol85banI6pDQ3Liq9GcP9.jpg","tex":"images/BMd09JYo6njfQzqX37pyf9.jpg"},{"id":"45","name":"幻日流光","title":"KLAXICO","seriesId":"10","series":"艺术系列","color":"混色","spec":"800*2600mm","thick":"9mm","finish":"星钻面","style":"5片一组左右连纹","embryo":"K06白色","des":"","cover":"images/4DBI6rf823yzeOhYcbvArI.jpg","tex":"images/dtBTYBgf0MdbzDmuQucQBS.jpg"},{"id":"121","name":"海琥珀","title":"Opal Amber","seriesId":"10","series":"艺术系列","color":"混色","spec":"1200*2700mm","thick":"6mm","finish":"亮光面","style":"随机面","embryo":"K06白色","des":"","cover":"images/hhwplvdcy8nS3v723na8R9.jpg","tex":"images/MuVaCk2X3zr4PDsLFFvfPv.jpg"},{"id":"127","name":"色彩异想*斑斓","title":"TESSERAE","seriesId":"10","series":"艺术系列","color":"混色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/Sg0LE1WpQhgPnulcVm9VCE.jpg","tex":"images/sdvHOSCBh0gBOWDdVycyjN.jpg"},{"id":"128","name":"色彩异想*无尽","title":"Celestial Flow","seriesId":"10","series":"艺术系列","color":"混色","spec":"1200*2700mm","thick":"6mm","finish":"肌理面","style":"随机面","embryo":"K06白色","des":"","cover":"images/Hcs6UJ2NNPiBZGDAMguSU0.jpg","tex":"images/KIrDc8uhA2Ei6DmxZVA4sh.jpg"}]};
 root.WorkbenchMaterialCatalog = {"categories":[],"products":[]};
 })(globalThis);
 
@@ -1942,7 +1983,6 @@ root.WorkbenchMaterialCatalog = {"categories":[],"products":[]};
 
     async function load() {
       workspace = await read(key,empty) ?? empty;
-
     }
 
     function categories() {
@@ -2987,12 +3027,13 @@ root.WorkbenchMaterialCatalog = {"categories":[],"products":[]};
   root.WorkbenchProcurement = { create, tenderRows };
 })(globalThis);
 
-await (async function(){
+(async function () {
   'use strict';
 
   const model = globalThis.WorkbenchModel;
   const initialSources = globalThis.WorkbenchSeed ?? {};
-
+  // 数据源版本戳：内置种子更新后，旧的线上导入快照不再覆盖新数据
+  const SEED_VERSION = globalThis.WorkbenchSeedVersion ?? '';
   const $ = (selector, parent = document) => parent.querySelector(selector);
   const content = $('#content');
   const dialog = $('#record-dialog');
@@ -3032,12 +3073,14 @@ await (async function(){
   ]);
   // 其它只读台账中开放单元格内编辑的列（复用线上编辑存储，不引入增删/选列等整套能力）
   // 发货明细的行内控件包括叉车费报销日期、运费说明、工资月份和备注。
+  // 销售日报「项目日报」开放全部字段的单元格内编辑（含数量、摘要、回款、开票等）。
+  const salesInlineEditFields = new Set([...inlineEditFields,'date','customer','qty','receipt','balance','summary','account','note']);
   const shipmentColumns = [
-    'seq','date','project','number','site','qty','amount','processing','signer','signDate','owner','returnDays',
+    'seq','date','project','number','site','qty','amount','summary','processing','signer','signDate','owner','returnDays',
     'shipmentDetailNumber','reimburseDate','forklift','reimburser','vehicle','freight','note','payrollMonth','shipmentRemark',
   ];
   const shipmentCommonColumns = [
-    'date','project','number','site','qty','amount','signDate','owner','vehicle','freight','note','shipmentRemark',
+    'date','project','number','site','qty','amount','summary','signDate','owner','vehicle','freight','note','shipmentRemark',
   ];
   const freightFieldsByType = {
     市内:['freightMonth','freightCompany'],
@@ -3051,8 +3094,8 @@ await (async function(){
     settlements: new Set(['date','project','contractId','owner','contract','settlement']),
     gifts: new Set(['date','project','customer','owner','qty','amount','approvalDate']),
     salesNotes: new Set(['periodText','project','owner','category','status','note']),
-    // 发货管理模块下所有表格均开放单元格内编辑
-    shipments: new Set(['reimburseDate','payrollMonth']),
+    // 发货管理模块下所有表格的全部列均开放单元格内编辑
+    shipments: new Set(shipmentColumns),
     issues: new Set(['project','owner','category','note','status']),
     vehicles: new Set(['project','owner','vehicle']),
     expenses: new Set(['date','project','owner','category','amount','note']),
@@ -3064,13 +3107,16 @@ await (async function(){
     return canEdit(dataset) || Boolean(inlineViewFields[dataset]);
   }
   function inlineFieldsFor(dataset) {
+    if (dataset === 'sales') return salesInlineEditFields;
     return canEdit(dataset) ? inlineEditFields : (inlineViewFields[dataset] ?? new Set());
   }
 
   const catalogue = {
     overview:{ title:'经营总览' },
-    sales:{ title:'销售日报', tabs:['sales','retail','settlements','gifts','salesNotes'], description:'查看项目销售、零售收款、结算和业务记录。' },
-    shipping:{ title:'发货管理', tabs:['shipments','issues','vehicles','expenses','outside'], description:'查找发货单、签单日期、运输费用和日常问题。' },
+    sales:{ title:'2026年销售日报', tabs:['sales','retail','settlements','gifts','salesNotes'], description:'查看项目销售、零售收款、结算和业务记录。' },
+    sales2027:{ title:'2027年销售日报', tabs:['sales','retail','settlements','gifts','salesNotes'], description:'记录2027年项目销售、零售收款、结算和业务记录。' },
+    shipping:{ title:'2026年发货管理', tabs:['shipments','issues','vehicles','expenses','outside'], description:'查找发货单、签单日期、运输费用和日常问题。' },
+    shipping2027:{ title:'2027年发货管理', tabs:['shipments'], description:'记录2027年发货明细。' },
     ar:{ title:'项目应收', tabs:['receivable','smallAR','oldAR','construction','cnSettled','cash','contracts','archive'], description:'追踪项目余欠、进度应收、收款挂账及合同条款。' },
     projectSummary:{ title:'项目汇总', tabs:[], description:'管理项目汇总文件夹。' },
     tianxi:{ title:'海信天玺', tabs:['tianxiShip','tianxiMaterials','tianxiPay','tianxiPurchase'], description:'按专项表核对发货金额、材料用量及回款。' },
@@ -3080,7 +3126,7 @@ await (async function(){
     settings:{ title:'系统设置', tabs:['employees'], labels:{employees:'员工管理'}, description:'管理工作台注册人账号，按模块、操作类型与数据范围配置使用权限。' },
   };
   const config = {
-    sales:{ label:'项目日报', columns:['date','project','customer','owner','amount','receipt','invoice'], totals:['amount','receipt','invoice'], dates:['date'], note:'日期、项目、客户、负责人、金额、回款、开票金额列可直接在单元格内修改，改动保存在服务器。发货、收款和开票按有效明细行统计。原表“应收余款”为逐笔记录中的余额，适合查看单条明细。' },
+    sales:{ label:'项目日报', columns:['date','project','customer','account','owner','qty','amount','summary','receipt','invoice'], totals:['amount','receipt','invoice'], dates:['date'], labels:{qty:'发货数量',summary:'摘要',amount:'发货金额（元）',account:'收款单位'}, note:'项目日报全部列均可在表格中直接修改，改动保存在服务器。发货金额、回款和开票金额按有效明细行统计。原表“应收余款”为逐笔记录中的余额，适合查看单条明细。表格上方的横条可左右拖动伸拉查看全部列，日期、项目固定在左侧；拖动表头右侧的竖线可拉伸单列宽度，双击竖线恢复默认。' },
     retail:{ label:'零售批清', columns:['date','project','customer','receipt','invoice','account'], totals:['receipt','invoice'], dates:['date'] },
     settlements:{ label:'结算', columns:['date','project','contractId','owner','contract','settlement'], totals:['settlement'], dates:['date'] },
     gifts:{ label:'赠送', columns:['date','project','customer','owner','qty','amount','approvalDate'], totals:['amount'], dates:['date'], labels:{owner:'批签人'} },
@@ -3088,13 +3134,13 @@ await (async function(){
     shipments:{
       label:'发货明细', columns:shipmentColumns, dates:['date'], status:true, totals:['amount','freight'],
       labels:{
-        seq:'序号',date:'发货日期',project:'项目',number:'发货单号',site:'收货工地',qty:'发货数量',amount:'发货金额',
+        seq:'序号',date:'发货日期',project:'项目',number:'发货单号',site:'发货内容',qty:'发货数量',amount:'发货金额',summary:'摘要',
         processing:'加工单号',signer:'指定人签字',signDate:'签单实回',owner:'负责人',returnDays:'返回时长',
         shipmentDetailNumber:'发货明细编号',reimburseDate:'叉车费报销时间',forklift:'金额',reimburser:'报销人',
         vehicle:'运输车辆',freight:'运费',note:'运费说明',payrollMonth:'工资月份',shipmentRemark:'备注',
         freightType:'运费类型',freightMonth:'运费月份',freightCompany:'报销公司',freightReimburseDate:'运费报销时间',freightReimburser:'运费报销人',
       },
-      note:'发货数量、负责人、叉车费报销时间、运输车辆、运费、运费说明、工资月份和备注可在表格中填写。其他字段请通过行尾的「编辑」修改。',
+      note:'发货明细全部列均可在表格中直接修改（需具备编辑权限），改动保存在服务器；也可点行尾「编辑」打开完整表单。表格上方的横条可左右拖动伸拉查看全部列，序号、发货日期、项目固定在左侧；拖动表头右侧的竖线可拉伸单列宽度，双击竖线恢复默认。',
     },
     issues:{ label:'日常问题', columns:['project','owner','category','note','status'], labels:{owner:'沟通人',category:'问题'}, note:'可点开任一记录填写线上跟进。空白表示原表尚无状态。' },
     vehicles:{ label:'项目车辆', columns:['project','owner','vehicle'], labels:{owner:'登记人员'} },
@@ -3124,13 +3170,14 @@ await (async function(){
   }
   config.construction.labels.ratio = '付款比例';
   config.archive.labels = {ratio:'进度付款比例'};
-  const state = { view:'overview', dataset:null, arExpanded:false, purchaseExpanded:false, projectSummaryExpanded:false, settingsExpanded:false, arPageSize:18, categoryId:null, period:'', chart:'receipts', page:1, pageSize:18, filters:{}, sortKey:null, sortDir:1, selected:new Set(), activeShipmentRow:null };
+  const state = { view:'overview', dataset:null, arExpanded:false, salesExpanded:false, shippingExpanded:false, purchaseExpanded:false, projectSummaryExpanded:false, settingsExpanded:false, arPageSize:18, categoryId:null, period:'', chart:'receipts', page:1, pageSize:18, filters:{}, sortKey:null, sortDir:1, selected:new Set(), activeShipmentRow:null };
   let sources = initialSources;
   let data = model.collect(sources);
   let notes = {};
   let shippingCategories = [];
   let shipmentOwners = [];
   let shipmentVehicles = [];
+  let salesAccounts = [];
   const summaryFoldersKey = 'projectSummaryFolders';
   const summaryStructureKey = 'projectSummaryFoldersStructureV2';
   const summarySiblingStructureKey = 'projectSummaryFoldersSiblingsV3';
@@ -3168,7 +3215,11 @@ await (async function(){
   const categoriesKey = 'shippingCategories';
   const shipmentOwnersKey = 'shipmentOwners';
   const shipmentVehiclesKey = 'shipmentVehicles';
-
+  const salesAccountsKey = 'salesAccounts';
+  const systemUsersKey = 'systemUsers';
+  const activeUserKey = 'activeSystemUser';
+  const sessionStorageKey = 'ysWorkbenchSessionUser';
+  const rememberStorageKey = 'ysWorkbenchRememberUser';
   const systemModules = [
     { key:'overview', label:'经营总览', desc:'首页看板、收款趋势与待跟进汇总', caps:['view'] },
     { key:'sales', label:'销售日报', desc:'项目日报、零售批清、结算、赠送与业务记录', caps:['view','edit','export'] },
@@ -3311,7 +3362,7 @@ await (async function(){
 
     return normalized;
   }
-  let systemUsers = defaultSystemUsers();
+    let systemUsers = defaultSystemUsers();
   let loggedInUserId = null;
   let previewUserId = null;
   let settingsEditor = null;
@@ -3332,21 +3383,37 @@ await (async function(){
     }
     return real;
   }
+  function isShippingView(view) { return view === 'shipping' || view === 'shipping2027'; }
+  function isSalesView(view) { return view === 'sales' || view === 'sales2027'; }
+  // 2027年发货管理/销售日报使用独立的线上存储键，与2026年数据互不影响
+  const SHIP2027_KEY = 'shipments2027';
+  const YEAR_2027_DATASETS = new Set(['shipments2027','sales2027','retail2027','settlements2027','gifts2027','salesNotes2027']);
+  function is2027Dataset(dataset) { return YEAR_2027_DATASETS.has(dataset); }
+  function isShipDataset(dataset) { return dataset === 'shipments' || dataset === SHIP2027_KEY; }
+  function shipStorageKey(dataset) {
+    if (is2027Dataset(dataset)) return dataset;
+    if (state.view === 'shipping2027' && dataset === 'shipments') return SHIP2027_KEY;
+    if (state.view === 'sales2027' && catalogue.sales.tabs.includes(dataset)) return dataset + '2027';
+    return dataset;
+  }
   function canAccessView(view) {
     if (!catalogue[view]) return false;
     const user = currentSystemUser();
     if (user.builtIn) return true;
-    return Boolean(user.modulePerms?.[view]?.view);
+    const permKey = isShippingView(view) ? 'shipping' : isSalesView(view) ? 'sales' : view;
+    return Boolean(user.modulePerms?.[permKey]?.view);
   }
   function canDo(action, view = state.view) {
-    if(previewUserId)return false;
+    if (previewUserId) return false;
     const user = currentSystemUser();
     if (user.builtIn) return true;
     if (action === 'import') {
       const sp = user.modulePerms?.sources;
       return Boolean(sp?.view && sp?.import);
     }
-    const targetView = view || state.view;
+    let targetView = view || state.view;
+    if (isShippingView(targetView)) targetView = 'shipping';
+    else if (isSalesView(targetView)) targetView = 'sales';
     const mp = user.modulePerms?.[targetView];
     if (!mp || !mp.view) return false;
     return Boolean(mp[action]);
@@ -3408,12 +3475,10 @@ await (async function(){
     const count = (user.allowedOwners ?? []).length;
     return count ? `指定 ${count} 位负责人数据` : '指定负责人（未勾选）';
   }
-
   const editsKey = 'receivableEdits';
   const newReceivablesKey = 'newReceivables';
   const deletedReceivablesKey = 'deletedReceivables';
   const arFieldsKey = 'receivableCommonFields';
-
   let displayed = [];
   let savedFocus = null;
   let toastTimeout;
@@ -3436,8 +3501,12 @@ await (async function(){
   }
 
   function overviewRecords() {
-    return {sales:tableRecords('sales'),retail:tableRecords('retail'),shipments:tableRecords('shipments')};
-
+    const scoped = currentSystemUser().dataScope !== 'all';
+    return {
+      sales:scoped ? tableRecords('sales') : data.sales,
+      retail:scoped ? [] : data.retail,
+      shipments:tableRecords('shipments'),
+    };
   }
 
   function overviewMonths(rows = overviewRecords()) {
@@ -3473,6 +3542,8 @@ await (async function(){
     settingsEditor = null;
     state.dataset = dataset || catalogue[view].tabs?.[0] || null;
     state.arExpanded = view === 'ar';
+    state.salesExpanded = isSalesView(view);
+    state.shippingExpanded = isShippingView(view);
     state.purchaseExpanded = view === 'purchase';
     state.projectSummaryExpanded = view === 'projectSummary';
     state.settingsExpanded = view === 'settings';
@@ -3484,6 +3555,12 @@ await (async function(){
     state.selected = new Set();
     render();
     window.scrollTo(0, 0);
+    if (view === 'shipping2027' || view === 'sales2027') {
+      reconcile2027ShippingSync().then(count => {
+        if (!count || (state.view !== 'shipping2027' && state.view !== 'sales2027')) return;
+        render();
+      }).catch(() => {});
+    }
   }
 
   function currentMonth(months = overviewMonths()) {
@@ -3562,7 +3639,7 @@ await (async function(){
     const retailText = mm.retailReceipts != null ? `零售收款 ${inWan(mm.retailReceipts)} 万元` : '零售本期无金额记录';
     const subtitle = [month && `经营月份 ${month}`, asOf && `应收表标注日期 ${asOf}`].filter(Boolean).join('　·　');
     const chooser = month ? `<select id="overview-period" aria-label="经营月份">${choices.map(value => option(value,value,month)).join('')}</select>` : '';
-    return `${heading('经营总览', [subtitle,!['sales','ar','shipping'].every(canAccessView)&&'仅汇总已获授权的业务模块'].filter(Boolean).join('　·　'), chooser)}
+    return `${heading('经营总览', subtitle, chooser)}
     <div class="kpis">
       ${kpi('项目收款',inWan(mm.receipts),'万元',retailText,'¥',navigation('sales','sales'),'data-use-month')}
       ${kpi('发货记录',hasShipping ? whole.format(mm.shipping.length) : null,'条',hasShipping ? `涉及 ${whole.format(new Set(mm.shipping.map(record => record.project).filter(Boolean)).size)} 个登记项目` : '等待导入发货明细','发',navigation('shipping','shipments'),'data-use-month data-only-shipment')}
@@ -3633,21 +3710,30 @@ await (async function(){
   }
 
   function hasRowActions(dataset) {
-    return dataset === 'shipments' || canEdit(dataset);
+    return dataset === 'shipments' || dataset === SHIP2027_KEY || is2027Dataset(dataset) || canEdit(dataset) || catalogue.shipping.tabs.includes(dataset) || catalogue.sales.tabs.includes(dataset);
   }
 
   function deletionKey(dataset,row) {
-    const key = model.idFor(dataset,row);
-    return dataset === 'shipments' ? JSON.stringify([key,row.n]) : key;
+    const storageKey = shipStorageKey(dataset);
+    const key = model.idFor(storageKey,row);
+    return isShipDataset(storageKey) ? JSON.stringify([key,row.n]) : key;
+  }
+
+  function localRowsFor(dataset) {
+    const storageKey = shipStorageKey(dataset);
+    return newReceivables.filter(row => (row.dataset ?? 'receivable') === storageKey);
   }
 
   function receivableBase(dataset) {
-    const base = dataset === 'receivable' ? [...newReceivables,...(data[dataset] ?? [])] : (data[dataset] ?? []);
+    const storageKey = shipStorageKey(dataset);
+    const seedRows = is2027Dataset(storageKey) ? [] : (data[storageKey] ?? []);
+    const base = hasRowActions(dataset) ? [...localRowsFor(dataset),...seedRows] : seedRows;
     return base.filter(row => !deletedReceivables[deletionKey(dataset,row)]);
   }
 
   function applyReceivableEdit(dataset,row) {
-    const change = receivableEdits[model.idFor(dataset,row)];
+    const storageKey = shipStorageKey(dataset);
+    const change = receivableEdits[model.idFor(storageKey,row)];
     if (!change) return row;
     const raw = { ...row.raw };
     const errors = { ...row.errors };
@@ -3663,7 +3749,7 @@ await (async function(){
       }
     }
     const updated = {...row,...values,raw,errors};
-    if (dataset === 'shipments' && ['project','number','freight','signDate'].some(field => Object.hasOwn(values,field))) {
+    if (isShipDataset(dataset) && ['project','number','freight','signDate'].some(field => Object.hasOwn(values,field))) {
       updated.status = !updated.project && !updated.number && updated.freight != null ? '费用记录'
         : updated.signDate ? '已回签' : raw.signDate || errors.signDate ? '原表有备注' : '未填签单';
     }
@@ -3671,12 +3757,13 @@ await (async function(){
   }
 
   function sourceRecord(dataset,n) {
-    const rows = dataset === 'receivable' && n < 0 ? newReceivables : data[dataset] ?? [];
+    const storageKey = shipStorageKey(dataset);
+    const rows = n < 0 ? localRowsFor(dataset) : (is2027Dataset(storageKey) ? [] : data[storageKey] ?? []);
     return rows.find(row => row.n === n);
   }
 
   function isEdited(dataset,row) {
-    return Boolean(receivableEdits[model.idFor(dataset,row)]);
+    return Boolean(receivableEdits[model.idFor(shipStorageKey(dataset),row)]);
   }
 
   function activeCategory() {
@@ -3847,20 +3934,20 @@ await (async function(){
     shipmentPicker = null;
     trigger.setAttribute('aria-expanded','false');
     if (shipmentPopover.matches(':popover-open')) shipmentPopover.hidePopover();
-    if (trigger.hasAttribute('data-shipment-freight') || trigger.hasAttribute('data-shipment-owner') || trigger.hasAttribute('data-shipment-vehicle')) shipmentPopover.replaceChildren();
+    if (trigger.hasAttribute('data-shipment-freight') || Object.values(shipmentChoiceConfig).some(cfg => trigger.hasAttribute(cfg.attr))) shipmentPopover.replaceChildren();
     if (restoreFocus) trigger.focus({preventScroll:true});
   }
 
   function toggleShipmentPicker(trigger) {
     const isFreight = trigger.hasAttribute('data-shipment-freight');
-    const isOwner = trigger.hasAttribute('data-shipment-owner');
-    const isVehicle = trigger.hasAttribute('data-shipment-vehicle');
-    const fieldKey = isFreight ? 'note' : isOwner ? 'owner' : isVehicle ? 'vehicle' : trigger.dataset.inlineField;
-    if (!canDo('edit', 'shipping')) {
+    const choiceField = Object.keys(shipmentChoiceConfig).find(field => trigger.hasAttribute(shipmentChoiceConfig[field].attr));
+    const choiceDataset = choiceField ? shipmentChoiceConfig[choiceField].dataset ?? 'shipments' : null;
+    const fieldKey = isFreight ? 'note' : choiceField || trigger.dataset.inlineField;
+    if (!canDo('edit', choiceDataset ? moduleForDataset(choiceDataset) : 'shipping')) {
       toast('当前注册人无编辑权限。');
       return;
     }
-    if (fieldKey && !canEditShipmentField(fieldKey)) {
+    if (choiceDataset === 'shipments' && fieldKey && !canEditShipmentField(fieldKey)) {
       toast(`当前注册人不可编辑「${headingLabel('shipments', fieldKey)}」列。`);
       return;
     }
@@ -3869,10 +3956,10 @@ await (async function(){
       return;
     }
     closeShipmentPicker();
-    const isChoice = isOwner || isVehicle;
+    const isChoice = Boolean(choiceField);
     shipmentPopover.classList.toggle('is-freight',isFreight);
     shipmentPopover.classList.toggle('is-owner',isChoice);
-    shipmentPopover.classList.toggle('is-vehicle',isVehicle);
+    shipmentPopover.classList.toggle('is-vehicle',choiceField === 'vehicle');
     const today = new Date(localTime().slice(0,10));
     if (isFreight) {
       const original = sourceRecord('shipments',Number(trigger.dataset.shipmentFreight));
@@ -3882,12 +3969,12 @@ await (async function(){
       shipmentPicker = {trigger,today,freight:{type,original,record}};
       prepareShipmentFreightPicker(shipmentPicker.freight);
     } else if (isChoice) {
-      const field = isOwner ? 'owner' : 'vehicle';
-      const rowId = Number(isOwner ? trigger.dataset.shipmentOwner : trigger.dataset.shipmentVehicle);
-      const original = sourceRecord('shipments',rowId);
+      const field = choiceField;
+      const rowId = Number(trigger.getAttribute(shipmentChoiceConfig[field].attr));
+      const original = sourceRecord(choiceDataset,rowId);
       if (!original) return;
-      const record = applyReceivableEdit('shipments',original);
-      shipmentPicker = {trigger,today,choice:{field,original,record}};
+      const record = applyReceivableEdit(choiceDataset,original);
+      shipmentPicker = {trigger,today,choice:{field,dataset:choiceDataset,original,record}};
       prepareShipmentChoicePicker(shipmentPicker.choice);
     } else {
       const monthOnly = trigger.dataset.inlineField === 'payrollMonth';
@@ -4102,7 +4189,44 @@ await (async function(){
     return [...new Set([...fromShipments,...fromVehicles,...custom])].sort((a,b) => a.localeCompare(b,'zh-CN',{numeric:true}));
   }
 
+  function shipmentDateChoices() {
+    return [...new Set(recordsOf('shipments').map(row => String(row.date ?? '').trim()).filter(Boolean))]
+      .sort((a,b) => b.localeCompare(a,'zh-CN',{numeric:true}));
+  }
+
+  function shipmentProjectChoices() {
+    const fromShipments = recordsOf('shipments').map(row => String(row.project ?? '').trim());
+    const fromReceivables = recordsOf('receivable').map(row => String(row.project ?? '').trim());
+    const fromSales = recordsOf('sales').map(row => String(row.project ?? '').trim());
+    return [...new Set([...fromShipments,...fromReceivables,...fromSales].filter(Boolean))]
+      .sort((a,b) => a.localeCompare(b,'zh-CN',{numeric:true}));
+  }
+
+  function salesAccountChoices() {
+    const fromSales = ['sales','retail','settlements','gifts'].flatMap(key => recordsOf(key).map(row => String(row.account ?? '').trim()));
+    const custom = salesAccounts.map(name => String(name ?? '').trim());
+    return [...new Set([...fromSales,...custom].filter(Boolean))]
+      .sort((a,b) => a.localeCompare(b,'zh-CN',{numeric:true}));
+  }
+
   const shipmentChoiceConfig = {
+    account:{
+      dataset:'sales',
+      field:'account',
+      label:'收款单位',
+      attr:'data-sales-account',
+      triggerClass:'row-input-account sales-account-trigger',
+      placeholder:'输入收款单位（可筛选或新增）',
+      emptyHint:'暂无已有收款单位，可在下方新增。',
+      missingInput:'请输入收款单位名称。',
+      colsClass:'',
+      getChoices:salesAccountChoices,
+      persistCustom: async name => {
+        if (!salesAccounts.includes(name)) {
+          salesAccounts = await updateLocalChanges(salesAccountsKey,[],latest => latest.includes(name) ? latest : [...latest,name]);
+        }
+      },
+    },
     owner:{
       label:'负责人',
       attr:'data-shipment-owner',
@@ -4133,6 +4257,28 @@ await (async function(){
         }
       },
     },
+    date:{
+      label:'发货日期',
+      attr:'data-shipment-date',
+      triggerClass:'row-input-date shipment-date-trigger',
+      placeholder:'输入发货日期（如 2026-12-25，可筛选或新增）',
+      emptyHint:'暂无已有发货日期，可在下方新增。',
+      missingInput:'请输入发货日期（如 2026-12-25）。',
+      colsClass:' cols-2',
+      getChoices:shipmentDateChoices,
+      persistCustom: async () => {},
+    },
+    project:{
+      label:'项目',
+      attr:'data-shipment-project',
+      triggerClass:'row-input-project shipment-project-trigger',
+      placeholder:'输入项目名称（可筛选或新增）',
+      emptyHint:'暂无已有项目，可在下方新增。',
+      missingInput:'请输入项目名称。',
+      colsClass:'',
+      getChoices:shipmentProjectChoices,
+      persistCustom: async () => {},
+    },
   };
 
   function shipmentChoiceButton(record,field,rawValue) {
@@ -4142,7 +4288,8 @@ await (async function(){
   }
 
   function prepareShipmentChoicePicker(choiceState) {
-    const { field,original,record } = choiceState;
+    const { field,original,record,dataset } = choiceState;
+    const targetDataset = dataset ?? 'shipments';
     const cfg = shipmentChoiceConfig[field];
     const current = String(record[field] ?? '').trim();
     const options = cfg.getChoices();
@@ -4192,7 +4339,7 @@ await (async function(){
       controls.forEach(control => { control.disabled = true; });
       try {
         if (addedNew && next) await cfg.persistCustom(next);
-        await saveReceivableChange('shipments',original,{ [field]:next });
+        await saveReceivableChange(targetDataset,original,{ [field]:next });
       } catch {
         busy = false;
         controls.forEach(control => { control.disabled = false; });
@@ -4204,7 +4351,7 @@ await (async function(){
       }
       const restoreFocus = shipmentPopover.matches(':popover-open');
       if (restoreFocus) closeShipmentPicker();
-      if (state.dataset === 'shipments') renderAfterRecordAction('shipments');
+      if (state.dataset === targetDataset) renderAfterRecordAction(targetDataset);
       if (restoreFocus) $(`[${cfg.attr}="${original.n}"]`)?.focus({preventScroll:true});
       toast(next === null ? `已清空${cfg.label}。` : addedNew ? `已新增并选择${cfg.label}「${next}」。` : `${cfg.label}已保存。`);
     }
@@ -4215,11 +4362,20 @@ await (async function(){
     $('[data-choice-clear]',shipmentPopover)?.addEventListener('click',() => applyChoice(null,false));
     form.addEventListener('submit',event => {
       event.preventDefault();
-      const name = input.value.trim();
+      let name = input.value.trim();
       if (!name) {
         message.textContent = cfg.missingInput;
         input.focus();
         return;
+      }
+      if (field === 'date') {
+        const matched = name.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+        if (!matched) {
+          message.textContent = '请输入有效日期，如 2026-12-25。';
+          input.focus();
+          return;
+        }
+        name = `${matched[1]}-${matched[2].padStart(2,'0')}-${matched[3].padStart(2,'0')}`;
       }
       const isNew = !options.includes(name);
       applyChoice(name,isNew);
@@ -4234,9 +4390,14 @@ await (async function(){
     const formOnly = dataset === 'receivable' && receivableFormOnlyFields.has(key);
     const editAllowed = canDo('edit');
     let value = '';
-    if (dataset === 'shipments') {
+    if (dataset === 'sales' && key === 'account' && canDo('edit','sales') && inlineFieldsFor(dataset).has(key)) {
+      value = shipmentChoiceButton(record,'account',record[key] ?? record.raw?.[key] ?? record.errors?.[key] ?? '');
+    } else if (dataset === 'shipments') {
       const shown = record[key] ?? note ?? record.errors?.[key] ?? '';
-      const fieldEditable = !['qty','freight'].includes(key) && canEditShipmentField(key);
+      const fieldEditable = canEditShipmentField(key);
+      const shownNum = numberType[key] && typeof record[key] === 'number'
+        ? String(Number((numberType[key] === 'percentage' ? record[key] * 100 : record[key]).toFixed(fieldFormat('shipments',key) === 'sourceNumber' ? 10 : 4)))
+        : shown;
       if (key === 'note') {
         value = shipmentFreightCell(record,shown,fieldEditable);
       } else if (!fieldEditable) {
@@ -4245,18 +4406,19 @@ await (async function(){
           const singleLine = rawRemark.replace(/\s*\r?\n+\s*/g, ' ').trim();
           value = `<span class="shipment-cell-value shipment-cell-shipmentRemark"${singleLine ? ` data-remark-preview="${escape(rawRemark)}" data-remark-title="${escape(recordTitle(record))}" data-remark-label="备注"` : ''}>${escape(singleLine)}</span>`;
         } else {
-          const shownVal = (key === 'qty' || key === 'freight') && typeof record[key] === 'number' ? String(Number(record[key].toFixed(4))) : shown;
-          value = `<span class="shipment-cell-value shipment-cell-${key}" title="${escape(shownVal)}">${escape(shownVal)}</span>`;
+          value = `<span class="shipment-cell-value shipment-cell-${key}" title="${escape(shownNum)}">${escape(shownNum)}</span>`;
         }
       } else if (key === 'reimburseDate' || key === 'payrollMonth') value = shipmentPickerButton(record,key,shown);
-
-      else if (key === 'owner' || key === 'vehicle') value = shipmentChoiceButton(record,key,shown);
+      else if (key === 'qty' || key === 'freight') {
+        value = `<input class="row-input row-input-${key} is-number" type="text" inputmode="decimal" data-inline-field="${key}" data-inline-dataset="shipments" data-row="${record.n}" value="${escape(shownNum)}" aria-label="${escape(recordTitle(record))} ${headingLabel('shipments',key)}" title="${escape(shownNum || `点击填写${headingLabel('shipments',key)}`)}">`;
+      }
+      else if (['owner','vehicle','date','project'].includes(key)) value = shipmentChoiceButton(record,key,shown);
       else if (key === 'shipmentRemark') {
         const rawRemark = String(shown ?? '');
         const singleLine = rawRemark.replace(/\s*\r?\n+\s*/g, ' ').trim();
         value = `<button type="button" class="row-input row-input-shipmentRemark" data-shipment-remark="${record.n}" data-empty-label="填写备注" aria-haspopup="dialog" aria-label="编辑 ${escape(recordTitle(record))} 的备注"${singleLine ? ` data-remark-preview="${escape(rawRemark)}" data-remark-title="${escape(recordTitle(record))}" data-remark-label="备注" data-remark-editable="1"` : ' title="点击填写备注"'}>${escape(singleLine)}</button>`;
       } else {
-        value = `<span class="shipment-cell-value shipment-cell-${key}" title="${escape(shown)}">${escape(shown)}</span>`;
+        value = `<input class="row-input row-input-${key}${numberType[key] ? ' is-number' : ''}" type="text"${numberType[key] ? ' inputmode="decimal"' : ''} data-inline-field="${key}" data-inline-dataset="shipments" data-row="${record.n}" value="${escape(shownNum)}" aria-label="${escape(recordTitle(record))} ${headingLabel('shipments',key)}" title="${escape(shownNum)}">`;
       }
     } else if (canEdit(dataset) && key === 'note') {
       const shown = String(record.note ?? record.raw?.note ?? record.errors?.note ?? '');
@@ -4295,7 +4457,7 @@ await (async function(){
     }
     const compact = canEdit(dataset) && ['project','owner'].includes(key) ? `${key}-column` : '';
     const isZero = type && typeof record[key] === 'number' && Math.abs(record[key]) < 1e-9;
-    return `<td class="${tableColumnClass(dataset,key)} ${wide ? 'wide' : ''} ${compact} ${record[key] < 0 && type ? 'neg' : isZero ? 'zero' : ''}">${value}</td>`;
+    return `<td data-col="${escape(key)}" class="${tableColumnClass(dataset,key)} ${wide ? 'wide' : ''} ${compact} ${record[key] < 0 && type ? 'neg' : isZero ? 'zero' : ''}">${value}</td>`;
   }
 
   function filteredRecords(dataset) {
@@ -4313,8 +4475,18 @@ await (async function(){
       const found = [...Object.values(record), ...Object.values(record.raw ?? {}), ...Object.values(record.errors ?? {})].join(' ').normalize('NFKC').toLowerCase();
       return query.every(part => found.includes(part));
     });
+    const dateAscending = dataset === 'shipments' || dataset === 'sales';
     const sortKey = state.sortKey || (state.filters.positive ? 'progress' : dataset === 'notes' ? 'updated' : table.dates?.[0]);
-    const direction = state.sortKey ? state.sortDir : -1;
+    const direction = state.sortKey ? state.sortDir : (dateAscending ? 1 : -1);
+    // 发货明细、项目日报同日期时：导入行在前，线上新增行按新增先后排在最后
+    const tieBreak = (a,b) => {
+      if (dateAscending) {
+        const al = a.local ? 1 : 0, bl = b.local ? 1 : 0;
+        if (al !== bl) return al - bl;
+        if (al === 1) return b.n - a.n;
+      }
+      return a.n - b.n;
+    };
     if (sortKey) {
       rows = rows.sort((a,b) => {
         let x = a[sortKey], y = b[sortKey];
@@ -4322,10 +4494,10 @@ await (async function(){
           x = [...freightSummaryParts(a),x].filter(Boolean).join(' ');
           y = [...freightSummaryParts(b),y].filter(Boolean).join(' ');
         }
-        if (!hasValue(x)) return hasValue(y) ? 1 : a.n - b.n;
+        if (!hasValue(x)) return hasValue(y) ? 1 : tieBreak(a,b);
         if (!hasValue(y)) return -1;
         const order = typeof x === 'number' && typeof y === 'number' ? x-y : String(x).localeCompare(String(y),'zh-CN',{numeric:true});
-        return direction * order || a.n - b.n;
+        return direction * order || tieBreak(a,b);
       });
     }
     return rows;
@@ -4346,21 +4518,32 @@ await (async function(){
     const table = config[dataset];
     const rows = tableRecords(dataset);
     const editable = canEdit(dataset);
-    const select = (key,title,options) => {
+    const forceFilters = isShippingView(state.view) || isSalesView(state.view);
+    const select = (key,title,options,force = false) => {
       const selected = state.filters[key];
       const choices = selected && !options.includes(selected) ? [selected,...options] : options;
       const themed = key === 'status';
-      return choices.length ? `<select${themed ? ' class="status-filter"' : ''} data-filter="${key}" aria-label="${title}">${option('',title,selected)}${choices.map(value => option(value,value,selected,themed ? statusColor(value).trim() : '')).join('')}</select>` : '';
+      return choices.length || force ? `<select${themed ? ' class="status-filter"' : ''} data-filter="${key}" aria-label="${title}">${option('',title,selected)}${choices.map(value => option(value,value,selected,themed ? statusColor(value).trim() : '')).join('')}</select>` : '';
     };
-    const owners = rows.some(row => row.owner) ? [...new Set(rows.map(row => row.owner || '未登记'))].sort((a,b) => a.localeCompare(b,'zh-CN')) : [];
-    const statuses = table.status ? [...new Set(rows.map(row => row.status || row.localStatus || '未登记'))].sort((a,b) => a.localeCompare(b,'zh-CN')) : [];
+    const ownerUnion = [
+      ...(rows.some(row => row.owner) ? rows.map(row => row.owner || '未登记') : []),
+      ...(forceFilters ? allWorkbenchOwners() : []),
+    ];
+    const owners = [...new Set(ownerUnion)].sort((a,b) => a.localeCompare(b,'zh-CN'));
+    const statusUnion = [
+      ...(table.status || forceFilters ? rows.map(row => row.status || row.localStatus || '未登记') : []),
+      ...(forceFilters ? ['进行中/未结算','未填签单','原表有备注','已回签','费用记录','进行中','未结算','结算中','已结算','挂账完成','结清','待跟进'] : []),
+    ];
+    const statuses = [...new Set(statusUnion.filter(Boolean))].sort((a,b) => a.localeCompare(b,'zh-CN'));
+    const monthOptions = [...new Set([...monthsOf(rows,table.dates ?? []),...(forceFilters ? [localTime().slice(0,7)] : [])])].sort().reverse();
     const special = (state.filters.positive ? '仅正向进度应收' : state.filters.shipmentOnly ? '仅发货记录' : state.filters.openNotes ? '仅开放跟进' : '');
     const hasFieldPicker = supportsFieldPicker(dataset);
     const full = hasFieldPicker && showsAllArFields(dataset);
     return `<div class="toolbar"><input type="search" aria-label="搜索台账" id="table-search" placeholder="输入项目、单号、人名或备注" value="${escape(state.filters.query)}" autocomplete="off">
-      ${select('month','全部月份',monthsOf(rows,table.dates ?? []))}${canEdit(dataset) ? select('project','全部项目',distinctValues(rows,'project')) : ''}${select('owner','全部人员',owners)}${select('status','全部状态',statuses)}
+      ${select('month','全部月份',monthOptions,forceFilters)}${canEdit(dataset) ? select('project','全部项目',distinctValues(rows,'project')) : ''}${select('owner','全部人员',owners,forceFilters)}${select('status','全部状态',statuses,forceFilters)}
       ${special ? `<button class="button" type="button" id="clear-special" title="取消此筛选">${special} ×</button>` : ''}
       ${hasFieldPicker ? `<button class="button field-toggle" type="button" data-full-columns>${full ? '仅看常用字段' : '查看全部字段'}</button><button class="button field-toggle" type="button" data-choose-fields aria-haspopup="dialog">选择字段</button>` : ''}
+      ${['shipments','sales'].includes(dataset) ? `<button class="button col-reset-button" type="button" data-reset-col-widths="${dataset}" title="把发货明细/项目日报的所有列宽恢复为默认宽度（也可双击表头右侧竖线只恢复单列）">重置列宽</button>` : ''}
       ${canDo('export') ? '<button class="button" id="export-table" type="button">导出 CSV</button>' : ''}</div>`;
   }
 
@@ -4455,6 +4638,30 @@ await (async function(){
     bar.hidden = wrap.scrollWidth <= wrap.clientWidth;
   }
 
+  const stickyColumnKeys = { shipments:['seq','date','project'], sales:['date','project'] };
+  function applyStickyColumns(dataset) {
+    const table = document.querySelector(`table.dataset-${dataset}`);
+    const keys = stickyColumnKeys[dataset];
+    if (!table || !keys) return;
+    const headers = keys.map(key => table.querySelector(`thead th[data-col="${key}"]`));
+    if (headers.some(th => !th)) return;
+    let offset = 0;
+    keys.forEach((key,index) => {
+      const edge = index === keys.length - 1;
+      for (const cell of table.querySelectorAll(`[data-col="${key}"]`)) {
+        cell.toggleAttribute('data-sticky-col',true);
+        cell.style.left = `${Math.round(offset)}px`;
+        cell.toggleAttribute('data-sticky-edge',edge);
+      }
+      offset += headers[index].getBoundingClientRect().width;
+    });
+  }
+  function refreshStretchLayout(dataset) {
+    if (stickyColumnKeys[dataset]) applyStickyColumns(dataset);
+    const region = $('#table-content');
+    if (region) updateFieldScrollbar(region);
+  }
+
   function rowActionsCell(dataset,record) {
     const title = escape(recordTitle(record));
     const edited = record.local ? '<span class="edit-flag">新增</span>'
@@ -4511,7 +4718,7 @@ await (async function(){
     const exportBtn = $('#export-table');
     if (exportBtn) exportBtn.disabled = displayed.length === 0;
     const sortKey = state.sortKey || (state.filters.positive ? 'progress' : dataset === 'notes' ? 'updated' : table.dates?.[0]);
-    const ascending = state.sortKey && state.sortDir > 0;
+    const ascending = state.sortKey ? state.sortDir > 0 : (dataset === 'shipments' || dataset === 'sales');
     const user = currentSystemUser();
     const scopeNotice = !user.builtIn && user.dataScope !== 'all' && ownerScopedDatasets.has(dataset)
       ? `<span class="scope-notice">权限范围：${escape(userScopeSummary(user))}</span>` : '';
@@ -4522,19 +4729,21 @@ await (async function(){
     const selectedCount = editable && canDo('delete') ? state.selected.size : 0;
     const visibleSelected = editable && canDo('delete') ? visible.filter(record => state.selected.has(record.n)).length : 0;
     const allVisibleSelected = editable && canDo('delete') && visible.length > 0 && visibleSelected === visible.length;
+    const resizable = dataset === 'shipments' || dataset === 'sales';
     region.innerHTML = `<div class="table-info${styledTotals && totals.length ? ' summary-line' : ''}" role="status">${summary}${missing > 0 ? `　·　${whole.format(missing)} 条在当前导入中未匹配` : ''}</div>
       ${editable ? `<div class="pager pager-top"><span>${pageLabel}　·　${full ? '全部' : '常用'} ${columns.length} 列</span><div class="page-controls"><div class="selection-bar" id="selection-bar"${selectedCount ? '' : ' hidden'}><span class="selection-count">已选 <strong id="selected-count">${selectedCount}</strong> 条</span>${canDo('delete') ? '<button class="button danger" type="button" data-delete-selected>删除所选</button>' : ''}<button class="button" type="button" data-clear-selection>取消选择</button></div><label>每页 <select id="ar-page-size" aria-label="每页记录数">${[18,30,50].map(size => option(String(size),`${size} 条`,String(pageSize))).join('')}</select></label>${pageButtons(pages,'top')}</div></div>` : ''}
-      ${editable ? '<div class="field-scroll" tabindex="0" aria-label="横向滚动查看应收字段" hidden><div></div></div>' : ''}
-      <div class="table-wrap" tabindex="0" aria-label="${escape(category?.name ?? table.label)}数据表"><table class="data-table dataset-${dataset}${editable ? ' editable-table' : ''}${editable && full ? ' full-fields-table' : ''}"><thead><tr>${editable ? `<th scope="col" class="select-column"><input type="checkbox" class="row-select" id="select-all-visible" aria-label="全选当前页"${allVisibleSelected ? ' checked' : ''}${visible.length ? '' : ' disabled'}></th>` : ''}${columns.map(key => `<th scope="col" data-col="${escape(key)}" class="${tableColumnClass(dataset,key)}">${escape(headingLabel(dataset,key))}</th>`).join('')}${rowActions ? '<th scope="col">操作</th>' : ''}</tr></thead>
+      ${editable || resizable ? '<div class="field-scroll" tabindex="0" aria-label="左右拖动查看全部列" hidden><div></div></div>' : ''}
+      <div class="table-wrap" tabindex="0" aria-label="${escape(category?.name ?? table.label)}数据表"><table class="data-table dataset-${dataset}${editable ? ' editable-table' : ''}${editable && full ? ' full-fields-table' : ''}${resizable ? ' is-resizable' : ''}"${resizable ? ` data-resize-dataset="${dataset}"` : ''}><thead><tr>${editable ? `<th scope="col" class="select-column"><input type="checkbox" class="row-select" id="select-all-visible" aria-label="全选当前页"${allVisibleSelected ? ' checked' : ''}${visible.length ? '' : ' disabled'}></th>` : ''}${columns.map(key => `<th scope="col" data-col="${escape(key)}" class="${tableColumnClass(dataset,key)}">${escape(headingLabel(dataset,key))}${resizable ? `<span class="col-resize-handle" data-col-resize="${escape(key)}" role="separator" aria-orientation="vertical" aria-label="拖动调整「${escape(headingLabel(dataset,key))}」列宽，双击恢复默认" title="拖动调整列宽，双击恢复默认"></span>` : ''}</th>`).join('')}${rowActions ? '<th scope="col">操作</th>' : ''}</tr></thead>
       <tbody>${visible.map(record => {
         const selected = editable ? state.selected.has(record.n) : (dataset === 'shipments' && state.activeShipmentRow === record.n);
+        const rowClasses = [selected ? 'is-selected' : '',record.local ? 'is-new-row' : ''].filter(Boolean).join(' ');
         const rowAttrs = editable
-          ? ` data-select-row="${record.n}"${selected ? ' class="is-selected" aria-selected="true"' : ' aria-selected="false"'}`
+          ? ` data-select-row="${record.n}"${rowClasses ? ` class="${rowClasses}"` : ''} aria-selected="${selected}"`
           : dataset === 'shipments'
-            ? ` data-shipment-row="${record.n}"${selected ? ' class="is-selected" aria-selected="true"' : ' aria-selected="false"'}`
-            : '';
+            ? ` data-shipment-row="${record.n}"${rowClasses ? ` class="${rowClasses}"` : ''} aria-selected="${selected}"`
+            : rowClasses ? ` class="${rowClasses}"` : '';
         return `<tr${rowAttrs}>${editable ? `<td class="select-column"><input type="checkbox" class="row-select" data-select-item="${record.n}" aria-label="选择 ${escape(recordTitle(record))}"${selected ? ' checked' : ''}></td>` : ''}${columns.map(key => dataCell(dataset,record,key,choices)).join('')}${rowActions ? rowActionsCell(dataset,record) : ''}</tr>`;
-      }).join('') || `<tr><td class="empty" colspan="${columns.length + Number(editable) + Number(rowActions)}">${emptyMessage}</td></tr>`}</tbody></table></div>
+      }).join('') || `<tr><td class="empty" colspan="${columns.length + Number(editable) + Number(rowActions)}">${emptyMessage}</td></tr>`}${isShippingView(state.view) || isSalesView(state.view) && canDo('edit',state.view) ? `<tr class="add-row-tr"><td colspan="${columns.length + Number(editable) + Number(rowActions)}"><button type="button" class="add-row-button" data-add-row="${dataset}"><span aria-hidden="true">＋</span> 新增一行</button></td></tr>` : ''}</tbody></table></div>
       <div class="pager"><span>${pageLabel}${hasFieldPicker && !editable ? `　·　${full ? '全部' : '常用'} ${columns.length} 列` : ''}</span>${pageButtons(pages,'bottom')}</div>`;
     const selectAll = $('#select-all-visible',region);
     if (selectAll) selectAll.indeterminate = visibleSelected > 0 && visibleSelected < visible.length;
@@ -4545,6 +4754,7 @@ await (async function(){
       scrollbar.addEventListener('scroll',() => { if (wrap.scrollLeft !== scrollbar.scrollLeft) wrap.scrollLeft = scrollbar.scrollLeft; });
       wrap.addEventListener('scroll',() => { if (scrollbar.scrollLeft !== wrap.scrollLeft) scrollbar.scrollLeft = wrap.scrollLeft; });
     }
+    if (stickyColumnKeys[dataset]) refreshStretchLayout(dataset);
   }
 
   function summaryFolderCard(folder) {
@@ -4858,12 +5068,14 @@ await (async function(){
     const tabs = view.tabs.filter(key => key !== 'tianxiPurchase' || data[key]);
     if (!tabs.includes(state.dataset)) state.dataset = tabs[0];
     const table = config[state.dataset];
-    const shipping = state.view === 'shipping';
+    const shipping = isShippingView(state.view);
     const category = activeCategory();
-    const userTabs = shipping ? shippingCategories.map(item => `<button data-category="${item.id}" aria-pressed="${item.id === category?.id}">${escape(item.name)}</button>`).join('') : '';
-    const newRecord = state.dataset === 'receivable' && canDo('edit') ? '<button class="button primary" type="button" data-create-receivable>新建记录</button>' : '';
+    const userTabs = state.view === 'shipping' ? shippingCategories.map(item => `<button data-category="${item.id}" aria-pressed="${item.id === category?.id}">${escape(item.name)}</button>`).join('') : '';
+    const newRecord = isShippingView(state.view) || isSalesView(state.view) && canDo('edit',state.view)
+      ? '<button class="button primary" type="button" data-add-row><span aria-hidden="true">＋</span> 新增</button>'
+      : state.dataset === 'receivable' && canDo('edit') ? '<button class="button primary" type="button" data-create-receivable>新建记录</button>' : '';
     return `${heading(state.view === 'ar' ? table.label : view.title,state.view === 'ar' ? (state.dataset === 'projectSummary' ? '按项目汇总日常应收数据，默认按发货余欠从高到低排列。' : '点击行可选中或删除记录，详细字段可通过「详情」「编辑」查看或维护。') : view.description,newRecord)}${state.view === 'tianxi' ? tianxiCards() : ''}
-      ${state.view === 'ar' && canDo('import') && sources.ar?.extras?.arRevision !== model.arRevision ? '<p class="detail-note">服务器保存的是先前导入的版本。<button type="button" class="text-button" data-refresh-ar>重新导入项目应收 Excel</button>即可补齐字段。</p>' : ''}
+      ${state.view === 'ar' && canDo('import') && sources.ar?.extras?.arRevision !== model.arRevision ? '<p class="detail-note">当前浏览器保存的是先前导入的版本。<button type="button" class="text-button" data-refresh-ar>重新导入项目应收 Excel</button>即可补齐字段。</p>' : ''}
       ${tabs.length > 1 && state.view !== 'ar' ? `<div class="tab-row"><div class="tabs" aria-label="${view.title}子台账">${tabs.map(key => `<button data-tab="${key}" aria-pressed="${!category && state.dataset === key}">${config[key].label}</button>`).join('')}${userTabs}</div>${shipping && canDo('edit') ? '<button class="button category-create" data-create-category><span aria-hidden="true">＋</span>新建分类</button>' : ''}</div>` : ''}
       ${category ? `<div class="category-actions"><h2>${escape(category.name)}</h2>${canDo('edit') ? '<button class="button" data-rename-category>重命名</button>' : ''}${canDo('delete') ? '<button class="button category-delete" data-delete-category>删除分类</button>' : ''}${canDo('edit') ? `<button class="button primary" data-pick-category>${category.members.length ? '管理发货记录' : '添加发货记录'}</button>` : ''}</div>` : ''}
       <section class="panel" aria-label="${escape(category?.name ?? table.label)}">${tableToolbar(state.dataset)}<div id="table-content"></div></section>
@@ -4989,11 +5201,15 @@ await (async function(){
     $(`[data-view="${view}"]`).setAttribute('aria-expanded',String(expanded));
     if (view === 'projectSummary') {
       group.innerHTML = summaryFilterPanel();
+    } else if (view === 'sales' || view === 'shipping') {
+      const children = view === 'sales' ? ['sales','sales2027'] : ['shipping','shipping2027'];
+      group.innerHTML = children.map(key => `<button data-nav-group="${view}" data-nav-view="${key}" data-nav-dataset="${catalogue[key].tabs?.[0] ?? ''}">${escape(catalogue[key].title)}</button>`).join('');
     } else if (!group.childElementCount) {
       group.innerHTML = catalogue[view].tabs.map(key => `<button data-nav-group="${view}" data-nav-dataset="${key}">${catalogue[view].labels?.[key] ?? config[key]?.label ?? procurement.labels[key]}</button>`).join('');
     }
     for (const button of group.querySelectorAll(':scope > button')) {
-      if (state.view === view && button.dataset.navDataset === state.dataset) button.setAttribute('aria-current','page');
+      const targetView = button.dataset.navView || view;
+      if (state.view === targetView && button.dataset.navDataset === state.dataset && button.dataset.navDataset !== '') button.setAttribute('aria-current','page');
       else button.removeAttribute('aria-current');
     }
   }
@@ -5088,7 +5304,7 @@ await (async function(){
       return mainRow + subRow;
     }).join('');
     const title = editing ? `${employee ? '设置权限' : '配置权限'} · ${user.name}` : employee ? '添加员工' : '新增注册人';
-    const description = editing ? `登录账号 ${user.username}。可按模块调整操作权限和数据范围，${user.hasPassword?'密码留空将保留原密码。':'请先为该员工设置线上密码。'}`
+    const description = editing ? `登录账号 ${user.username}。可按模块调整操作权限和数据范围，${user?.hasPassword?'密码留空将保留原密码。':'请先为该员工设置线上密码。'}`
       : employee ? '新员工默认只可查看经营总览，数据范围为本人负责。可选择岗位模板，也可逐项设置权限。'
       : '创建新的工作台注册人账号，并为每个模块单独配置细粒度操作权限。';
     return `${heading(title,description,`<button type="button" class="button" data-settings-back>← 返回${employee ? '员工' : '注册人'}列表</button>`)}
@@ -5279,7 +5495,7 @@ await (async function(){
     form.addEventListener('submit',async event => {
       event.preventDefault();
       errorBox.textContent = '';
-      if (previewUserId || !isAdminSession() || !canAccessView('settings') || !form.isConnected) return;
+      if (!isAdminSession() || !canAccessView('settings') || !form.isConnected) return;
       const name = form.elements.name.value.trim();
       const username = (builtIn ? 'admin' : form.elements.username.value.trim()) || name;
       const newPwd = form.elements.password.value;
@@ -5316,7 +5532,6 @@ await (async function(){
       const dataScope = builtIn ? 'all' : form.elements.dataScope.value;
       const allowedOwners = dataScope === 'custom' ? [...form.querySelectorAll('input[name="allowedOwner"]:checked')].map(box => box.value) : [];
       if (dataScope === 'custom' && !allowedOwners.length) { errorBox.textContent = '选择「指定负责人」时请至少勾选一位负责人。'; return; }
-
       const nextUser = {
         id: editing ? editingId : `user-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,
         username,
@@ -5341,15 +5556,13 @@ await (async function(){
         cloud.people=result.people;
         systemUsers=normalizeSystemUsers(cloud.people);
         form.elements.password.value='';
-
         if (!nextUser.enabled && previewUserId === nextUser.id) previewUserId = null;
         settingsEditor = null;
-        render(); void syncNow();
+        render();
           if (employee) window.scrollTo(0,0);
           toast(editing ? `已保存「${nextUser.name}」的权限设置。` : `已添加${employee ? '员工' : '注册人'}「${nextUser.name}」（登录账号：${nextUser.username}）。`);
       } catch(error) {
         errorBox.textContent=error.message;
-
         controls.forEach(c => { c.disabled = false; });
       }
     });
@@ -5374,7 +5587,6 @@ await (async function(){
     const add=previewUserId?'':'<button type="button" class="button primary" data-settings-add>＋ 添加员工</button>';
     const tools='<div class="cloud-tools">'+(previewUserId?'':'<button type="button" class="button" data-online-history>操作记录</button>')+(employees.length?add:'')+'</div>';
     const head=heading('员工管理','点击员工姓名，设置登录密码、模块权限和数据范围。',tools);
-
     if (!employees.length) return `${head}
       <section class="panel employee-empty" aria-label="员工列表">
         <svg aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><circle cx="11" cy="9" r="5"/><path d="M2 24v-1a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8v1m2-16v8m-4-4h8"/></svg>
@@ -5458,7 +5670,6 @@ await (async function(){
   function renderSettings() {
     if (settingsEditor) return renderSettingsEditorPage();
     return renderEmployees();
-
   }
 
   function openChangePasswordDialog(origin = document.activeElement) {
@@ -5474,7 +5685,7 @@ await (async function(){
       </form>`;
     const form = $('#settings-pwd-form',settingsDialog);
     const err = $('#settings-pwd-error',form);
-    settingsDialog.querySelectorAll('[data-close-settings]').forEach(btn => btn.addEventListener('click',() => settingsDialog.close()));
+    settingsDialog.querySelectorAll('[data-close-settings]').forEach(btn => btn.addEventListener('click', () => settingsDialog.close()));
     settingsDialog.addEventListener('close',() => { if (origin?.isConnected) origin.focus({preventScroll:true}); },{once:true});
     form.addEventListener('submit',async event => {
       event.preventDefault();
@@ -5499,9 +5710,9 @@ await (async function(){
 
   function openSettingsUserPage(user = null) {
     if (!isAdminSession() || !canAccessView('settings') || state.view !== 'settings') return;
-    if(previewUserId||user?.builtIn)return;
-    if(user?.id===loggedInUserId){openChangePasswordDialog();return}
-    if(!authenticatedUser()?.builtIn&&user?.modulePerms?.settings?.view){toast('该员工的权限需由管理员设置。');return}
+    if (previewUserId || user?.builtIn) return;
+    if (user?.id === loggedInUserId) { openChangePasswordDialog(); return; }
+    if (!authenticatedUser()?.builtIn && user?.modulePerms?.settings?.view) { toast('该员工的权限需由管理员设置。'); return; }
     settingsEditor = user ? { mode:'edit', userId:user.id } : { mode:'create', userId:'' };
     render();
     window.scrollTo(0, 0);
@@ -5517,6 +5728,8 @@ await (async function(){
       state.view = firstAllowedView();
       state.dataset = catalogue[state.view].tabs?.[0] || null;
       state.arExpanded = state.view === 'ar';
+      state.salesExpanded = isSalesView(state.view);
+      state.shippingExpanded = isShippingView(state.view);
       state.purchaseExpanded = state.view === 'purchase';
       state.projectSummaryExpanded = state.view === 'projectSummary';
       state.settingsExpanded = state.view === 'settings';
@@ -5529,6 +5742,8 @@ await (async function(){
     const product = state.view === 'purchase' && state.dataset === 'categories' && procurement.currentProduct();
     $('#breadcrumb').textContent = product ? `${section.title} / 岩板产品 / ${product.name || product.number}` : subheading ? `${section.title} / ${subheading}` : section.title;
     renderSubNavigation('ar',canAccessView('ar') && state.arExpanded);
+    renderSubNavigation('sales',canAccessView('sales') && state.salesExpanded);
+    renderSubNavigation('shipping',canAccessView('shipping') && state.shippingExpanded);
     renderSubNavigation('projectSummary',canAccessView('projectSummary') && state.projectSummaryExpanded);
     renderSubNavigation('purchase',canAccessView('purchase') && state.purchaseExpanded);
     renderSubNavigation('settings',state.view === 'settings' && state.settingsExpanded);
@@ -5540,7 +5755,8 @@ await (async function(){
     for (const button of document.querySelectorAll('[data-view]')) {
       const allowed = canAccessView(button.dataset.view);
       button.hidden = !allowed;
-      if (button.dataset.view === state.view) button.setAttribute('aria-current','page');
+      const groupCurrent = (button.dataset.view === 'sales' && isSalesView(state.view)) || (button.dataset.view === 'shipping' && isShippingView(state.view));
+      if (button.dataset.view === state.view || groupCurrent) button.setAttribute('aria-current','page');
       else button.removeAttribute('aria-current');
     }
     const secondaryNav = $('.secondary-nav');
@@ -5553,7 +5769,7 @@ await (async function(){
       if (settingsEditor) bindSettingsEditorForm();
       else if (state.dataset === 'employees') bindEmployeeList();
     }
-    $('.shell')?.classList.toggle('table-viewport-lock', ['ar','sales','shipping','notes'].includes(state.view));
+    $('.shell')?.classList.toggle('table-viewport-lock', ['ar','sales','sales2027','shipping','shipping2027','notes'].includes(state.view));
     renderTable();
     content.setAttribute('aria-busy','false');
   }
@@ -5564,7 +5780,7 @@ await (async function(){
 
   function matchingRecord(dataset, key) {
     if (!hasRowActions(dataset)) return recordsOf(dataset).find(record => model.idFor(dataset,record) === key);
-    const row = receivableBase(dataset).find(record => model.idFor(dataset,record) === key);
+    const row = receivableBase(dataset).find(record => model.idFor(shipStorageKey(dataset),record) === key);
     return row ? applyReceivableEdit(dataset,row) : undefined;
   }
 
@@ -5665,12 +5881,261 @@ await (async function(){
     });
   }
 
-  async function saveReceivableChange(dataset,row,changes) {
-    if (row.local) {
-      newReceivables = await updateLocalChanges(newReceivablesKey,[],latest => latest.map(record => record.n === row.n ? { ...record,...changes } : record));
-      return;
+  const shipmentSyncFields = ['qty','amount','summary'];
+  const partySourceDatasets = ['sales','retail','settlements','gifts','receivable','contracts','construction','cnSettled'];
+  const ownerSourceDatasets = ['shipments','receivable','archive','smallAR','oldAR','construction','cnSettled','sales','settlements','gifts','retail'];
+  const emptyParty = () => ({ customer:null, account:null, owner:null });
+  function validOwnerValue(value) {
+    const text = String(value ?? '').trim();
+    if (!text || /\d/.test(text) || text.length > 16) return '';
+    if (text.includes('原表') || text.includes('图片')) return '';
+    return text;
+  }
+  function projectPartyFor(project) {
+    const key = String(project ?? '').trim();
+    const result = emptyParty();
+    if (!key) return result;
+    for (const field of ['customer','account']) {
+      for (const dataset of partySourceDatasets) {
+        const counts = new Map();
+        for (const raw of [...localRowsFor(dataset),...(data[dataset] ?? [])]) {
+          if (deletedReceivables[deletionKey(dataset,raw)]) continue;
+          const row = applyReceivableEdit(dataset,raw);
+          if (String(row.project ?? '').trim() !== key) continue;
+          const value = String(row[field] ?? '').trim();
+          if (value) counts.set(value,(counts.get(value) ?? 0) + 1);
+        }
+        if (!counts.size) continue;
+        result[field] = [...counts.entries()].sort((a,b) => b[1] - a[1])[0][0];
+        break;
+      }
     }
-    const key = model.idFor(dataset,row);
+    for (const dataset of ownerSourceDatasets) {
+      const counts = new Map();
+      for (const raw of [...localRowsFor(dataset),...(data[dataset] ?? [])]) {
+        if (deletedReceivables[deletionKey(dataset,raw)]) continue;
+        const row = applyReceivableEdit(dataset,raw);
+        if (String(row.project ?? '').trim() !== key) continue;
+        const value = validOwnerValue(row.owner);
+        if (value) counts.set(value,(counts.get(value) ?? 0) + 1);
+      }
+      if (!counts.size) continue;
+      result.owner = [...counts.entries()].sort((a,b) => b[1] - a[1])[0][0];
+      break;
+    }
+    return result;
+  }
+
+  async function syncShipmentFieldsToSales(row,changes,salesDataset = 'sales',ensureRow = false) {
+    if (!canDo('edit','sales')) return 0;
+    const fields = changes === null
+      ? Object.fromEntries(shipmentSyncFields.map(field => [field,row[field] ?? row.raw?.[field] ?? row.errors?.[field] ?? null]))
+      : changes;
+    const changed = shipmentSyncFields.filter(field => Object.hasOwn(fields,field));
+    if (!changed.length && !ensureRow) return 0;
+    const date = String(changes?.date ?? row.date ?? '').trim();
+    const project = String(changes?.project ?? row.project ?? '').trim();
+    if (!date || !project) return 0;
+    const patch = Object.fromEntries(changed.map(field => [field,fields[field] ?? null]));
+    const party = projectPartyFor(project);
+    const targets = receivableBase(salesDataset).filter(salesRow => {
+      const current = applyReceivableEdit(salesDataset,salesRow);
+      return String(current.date ?? '').trim() === date && String(current.project ?? '').trim() === project;
+    });
+    if (targets.length) {
+      for (const target of targets) {
+        const current = applyReceivableEdit(salesDataset,target);
+        const targetPatch = { ...patch };
+        if (party.customer && !String(current.customer ?? '').trim()) targetPatch.customer = party.customer;
+        if (party.account && !String(current.account ?? '').trim()) targetPatch.account = party.account;
+        if (party.owner && !String(current.owner ?? '').trim()) targetPatch.owner = party.owner;
+        if (Object.keys(targetPatch).length) await saveReceivableChange(salesDataset,target,targetPatch);
+      }
+      return targets.length;
+    }
+    const user = currentSystemUser();
+    const scopedOwner = !user.builtIn && user.dataScope === 'self' ? user.name : '';
+    newReceivables = await updateLocalChanges(newReceivablesKey,[],latest => {
+      if (latest.some(record => (record.dataset ?? 'receivable') === salesDataset
+        && String(record.date ?? '').trim() === date && String(record.project ?? '').trim() === project)) return latest;
+      const added = {};
+      for (const [field,value] of Object.entries(patch)) if (value !== null && value !== '') added[field] = value;
+      return [{
+        n: Math.min(0,...latest.map(record => record.n)) - 1,
+        local: true,
+        dataset: salesDataset,
+        status: '进行中/未结算',
+        date,
+        project,
+        ...(party.customer ? { customer:party.customer } : {}),
+        ...(party.account ? { account:party.account } : {}),
+        ...(party.owner ? { owner:party.owner } : {}),
+        ...added,
+        ...(scopedOwner ? { owner:scopedOwner } : {}),
+      },...latest];
+    });
+    return newReceivables.some(record => (record.dataset ?? 'receivable') === salesDataset
+      && String(record.date ?? '').trim() === date && String(record.project ?? '').trim() === project) ? 1 : 0;
+  }
+
+  // 进入2027年发货管理/销售日报时对账：补齐尚未同步（或同步列为空）的2027销售日报行
+  async function reconcile2027ShippingSync() {
+    const salesDataset = 'sales2027';
+    const groups = new Map();
+    for (const raw of receivableBase('shipments2027')) {
+      const row = applyReceivableEdit('shipments2027',raw);
+      const date = String(row.date ?? '').trim();
+      const project = String(row.project ?? '').trim();
+      if (!date || !project) continue;
+      const values = {};
+      for (const field of shipmentSyncFields) {
+        const value = row[field] ?? row.raw?.[field] ?? row.errors?.[field] ?? null;
+        if (value !== null && value !== '') values[field] = value;
+      }
+      groups.set(JSON.stringify([date,project]),{ date,project,values });
+    }
+    if (!groups.size) return 0;
+    const user = currentSystemUser();
+    const scopedOwner = !user.builtIn && user.dataScope === 'self' ? user.name : '';
+    let changed = 0;
+    newReceivables = await updateLocalChanges(newReceivablesKey,[],latest => {
+      let next = latest;
+      for (const group of groups.values()) {
+        const existing = next.find(record => (record.dataset ?? 'receivable') === salesDataset
+          && String(record.date ?? '').trim() === group.date && String(record.project ?? '').trim() === group.project);
+        if (existing) {
+          const patch = {};
+          for (const field of shipmentSyncFields) {
+            if (Object.hasOwn(group.values,field) && String(existing[field] ?? '') === '') patch[field] = group.values[field];
+          }
+          if (Object.keys(patch).length) {
+            next = next.map(record => record === existing ? { ...record,...patch } : record);
+            changed++;
+          }
+          continue;
+        }
+        const party = projectPartyFor(group.project);
+        next = [{
+          n: Math.min(0,...next.map(record => record.n)) - 1,
+          local: true,
+          dataset: salesDataset,
+          status: '进行中/未结算',
+          date: group.date,
+          project: group.project,
+          ...(party.customer ? { customer:party.customer } : {}),
+          ...(party.account ? { account:party.account } : {}),
+          ...(party.owner ? { owner:party.owner } : {}),
+          ...group.values,
+          ...(scopedOwner ? { owner:scopedOwner } : {}),
+        },...next];
+        changed++;
+      }
+      return next;
+    });
+    return changed;
+  }
+
+  async function saveReceivableChange(dataset,row,changes) {
+    const storageKey = shipStorageKey(dataset);
+    if (dataset === 'sales' && changes && Object.hasOwn(changes,'project')) {
+      const nextProject = String(changes.project ?? '').trim();
+      const current = applyReceivableEdit('sales',row);
+      const prevProject = String(current.project ?? '').trim();
+      const prevParty = prevProject && prevProject !== nextProject ? projectPartyFor(prevProject) : emptyParty();
+      const party = nextProject ? projectPartyFor(nextProject) : emptyParty();
+      const additions = {};
+      for (const field of ['customer','account','owner']) {
+        const existing = String(current[field] ?? '').trim();
+        const derived = !existing || (prevParty[field] && existing === prevParty[field]);
+        if (!derived) continue;
+        if (party[field]) {
+          if (party[field] !== existing) additions[field] = party[field];
+        } else if (existing && prevParty[field] && existing === prevParty[field]) {
+          additions[field] = null;
+        }
+      }
+      if (Object.keys(additions).length) changes = { ...changes,...additions };
+    }
+    let shipmentSyncPlan = null;
+    const salesTarget = storageKey === SHIP2027_KEY ? 'sales2027' : 'sales';
+    if (isShipDataset(dataset) && isShipDataset(storageKey)) {
+      const before = applyReceivableEdit('shipments',row);
+      if (changes && Object.hasOwn(changes,'project')) {
+        const nextProject = String(changes.project ?? '').trim();
+        const prevProject = String(before.project ?? '').trim();
+        const prevOwner = prevProject && prevProject !== nextProject ? projectPartyFor(prevProject).owner : null;
+        const nextOwner = nextProject ? projectPartyFor(nextProject).owner : null;
+        const existing = String(before.owner ?? '').trim();
+        if (!existing || (prevOwner && existing === prevOwner)) {
+          if (nextOwner && nextOwner !== existing) changes = { ...changes,owner:nextOwner };
+          else if (existing && prevOwner && existing === prevOwner) changes = { ...changes,owner:null };
+        }
+      }
+      const after = { ...before,...(changes ?? {}) };
+      const contextChanged = Boolean(changes && (Object.hasOwn(changes,'date') || Object.hasOwn(changes,'project')));
+      const patch = {};
+      if (changes === null) {
+        for (const field of shipmentSyncFields) patch[field] = after[field] ?? null;
+      } else if (changes) {
+        for (const field of shipmentSyncFields) {
+          const value = after[field] ?? null;
+          if (Object.hasOwn(changes,field)) patch[field] = value;
+          else if (contextChanged && value !== null && value !== '') patch[field] = value;
+        }
+      }
+      const afterDate = String(after.date ?? '').trim();
+      const afterProject = String(after.project ?? '').trim();
+      if (Object.keys(patch).length || (afterDate && afterProject)) {
+        shipmentSyncPlan = {
+          row: after,
+          changes: { ...patch,date:after.date,project:after.project },
+          ensureRow: true,
+          moveFrom: contextChanged ? { date:String(before.date ?? '').trim(),project:String(before.project ?? '').trim() } : null,
+          moveTo: { date:afterDate,project:afterProject },
+        };
+      }
+    }
+    const finishShipmentSync = async plan => {
+      if (!plan) return 0;
+      const { moveFrom,moveTo } = plan;
+      if (moveFrom && moveFrom.date && moveFrom.project && moveTo.date && moveTo.project
+        && (moveFrom.date !== moveTo.date || moveFrom.project !== moveTo.project)) {
+        const occupied = receivableBase(salesTarget).some(salesRow => {
+          const current = applyReceivableEdit(salesTarget,salesRow);
+          return String(current.date ?? '').trim() === moveTo.date && String(current.project ?? '').trim() === moveTo.project;
+        });
+        const oldParty = projectPartyFor(moveFrom.project);
+        const newParty = projectPartyFor(moveTo.project);
+        const syncKeys = new Set(['n','local','dataset','status','date','project','customer','account','owner',...shipmentSyncFields]);
+        newReceivables = await updateLocalChanges(newReceivablesKey,[],latest => {
+          const staged = latest.find(record => (record.dataset ?? 'receivable') === salesTarget
+            && String(record.date ?? '').trim() === moveFrom.date
+            && String(record.project ?? '').trim() === moveFrom.project
+            && shipmentSyncFields.some(field => String(record[field] ?? '') !== '' || String(plan.row[field] ?? '') !== '')
+            && shipmentSyncFields.every(field => String(record[field] ?? '') === String(plan.row[field] ?? '')));
+          if (!staged) return latest;
+          if (occupied) {
+            const pure = Object.keys(staged).every(field => syncKeys.has(field) || staged[field] === null || staged[field] === undefined || staged[field] === '');
+            return pure ? latest.filter(record => record.n !== staged.n) : latest;
+          }
+          const movedPatch = { date:moveTo.date,project:moveTo.project };
+          for (const field of ['customer','account','owner']) {
+            const currentValue = String(staged[field] ?? '').trim();
+            const wasAuto = currentValue && currentValue === String(oldParty[field] ?? '');
+            if (newParty[field]) {
+              if (!currentValue || wasAuto) movedPatch[field] = newParty[field];
+            } else if (wasAuto) movedPatch[field] = null;
+          }
+          return latest.map(record => record.n === staged.n ? { ...record,...movedPatch } : record);
+        });
+      }
+      return await syncShipmentFieldsToSales(plan.row,plan.changes,salesTarget,Boolean(plan.ensureRow));
+    };
+    if (row.local) {
+      newReceivables = await updateLocalChanges(newReceivablesKey,[],latest => latest.map(record => record.n === row.n && (record.dataset ?? 'receivable') === storageKey ? { ...record,...changes } : record));
+      return isShipDataset(storageKey) ? await finishShipmentSync(shipmentSyncPlan) : 0;
+    }
+    const key = model.idFor(storageKey,row);
     receivableEdits = await updateLocalChanges(editsKey,{},latest => {
       const next = { ...latest };
       if (changes === null) {
@@ -5687,6 +6152,7 @@ await (async function(){
       }
       return next;
     });
+    return isShipDataset(storageKey) ? await finishShipmentSync(shipmentSyncPlan) : 0;
   }
 
   function editInput(field,type,record,dataset,locked = false) {
@@ -6103,12 +6569,13 @@ await (async function(){
       const controls = [...dialog.querySelectorAll('button')];
       controls.forEach(button => { button.disabled = true; });
       dialog.dataset.busy = 'true';
+      let syncedCount = 0;
       try {
         if (creating) {
           newReceivables = await updateLocalChanges(newReceivablesKey,[],latest => [
-            { ...row,...changes,n:-Date.now() },...latest,
+            { ...row,...changes,n:Math.min(0,...latest.map(record => record.n))-1 },...latest,
           ]);
-        } else await saveReceivableChange(dataset,row,changes);
+        } else syncedCount = await saveReceivableChange(dataset,row,changes);
         dialog.close();
         if (creating) {
           navigate('ar','receivable');
@@ -6117,7 +6584,8 @@ await (async function(){
           renderAfterRecordAction(dataset);
           $(`[data-edit="${dataset}"][data-row="${n}"]`)?.focus({preventScroll:true});
         }
-        toast(creating ? '应收记录已新建。' : changes === null ? '已恢复导入值。' : shipment ? '发货记录已保存。' : '应收记录已保存。');
+        const syncNote = syncedCount ? `已同步到销售日报 ${syncedCount} 行。` : '';
+        toast(creating ? '应收记录已新建。' : changes === null ? `已恢复导入值。${syncNote}` : shipment ? `发货记录已保存。${syncNote}` : '应收记录已保存。');
       } catch {
         $('#edit-result').textContent = '未能同步到服务器，修改未保存。';
         controls.forEach(button => { button.disabled = false; });
@@ -6176,7 +6644,7 @@ await (async function(){
       toast(`当前注册人不可编辑「${headingLabel('shipments', field)}」列。`);
       return;
     }
-    if (original.local && field === 'project' && !control.value) {
+    if (dataset === 'receivable' && original.local && field === 'project' && !control.value) {
       control.value = current;
       toast('请保留项目名称。');
       return;
@@ -6193,12 +6661,12 @@ await (async function(){
     control.disabled = true;
     const shipmentScroll = dataset === 'shipments' ? control.closest('.table-wrap') : null;
     try {
-      await saveReceivableChange(dataset,original,{[field]:next});
+      const syncedCount = await saveReceivableChange(dataset,original,{[field]:next});
       const scrollPosition = shipmentScroll?.isConnected ? [shipmentScroll.scrollLeft,shipmentScroll.scrollTop] : null;
       render();
       if (scrollPosition) $('#table-content > .table-wrap')?.scrollTo(...scrollPosition);
       $(`[data-inline-dataset="${dataset}"][data-inline-field="${field}"][data-row="${n}"]`)?.focus({preventScroll:true});
-      toast(`${headingLabel(dataset,field)}已保存。`);
+      toast(`${headingLabel(dataset,field)}已保存。${syncedCount ? `已同步到销售日报 ${syncedCount} 行。` : ''}`);
     } catch {
       control.value = control.hasAttribute('data-shipment-picker') ? shipmentPickerDate(record,field,current) ?? '' : String(current ?? '');
       control.disabled = false;
@@ -6241,6 +6709,66 @@ await (async function(){
     syncSelectionUI();
   }
 
+  function nextShipmentSeq() {
+    let max = 0;
+    for (const raw of receivableBase('shipments')) {
+      const row = applyReceivableEdit('shipments',raw);
+      for (const candidate of [raw.seq,row.seq]) {
+        const text = String(candidate ?? '').trim();
+        if (!/^\d+(\.\d+)?$/.test(text)) continue;
+        const value = Number(text);
+        if (Number.isFinite(value) && value > max) max = value;
+      }
+    }
+    return String(Math.floor(max) + 1);
+  }
+
+  async function addTableRow(dataset) {
+    const view = moduleForDataset(dataset);
+    const storageKey = shipStorageKey(dataset);
+    if (!hasRowActions(dataset) || !canDo('edit',view)) { toast('当前注册人无新增权限。'); return; }
+    if (dataset === 'shipments' && shipmentColumns.every(field => !canEditShipmentField(field))) {
+      toast('当前注册人已被限制不可编辑发货明细的任何列。');
+      return;
+    }
+    const user = currentSystemUser();
+    const scopedOwner = !user.builtIn && user.dataScope === 'self' ? user.name : '';
+    const row = {
+      n: -Date.now(),
+      local: true,
+      dataset: storageKey,
+      status: '进行中/未结算',
+      ...(config[dataset]?.dates?.length ? { [config[dataset].dates[0]]: localTime().slice(0,10) } : {}),
+      ...(dataset === 'shipments' ? { seq: nextShipmentSeq() } : {}),
+      ...(scopedOwner ? { owner:scopedOwner } : {}),
+    };
+    try {
+      newReceivables = await updateLocalChanges(newReceivablesKey,[],latest => [{ ...row },...latest]);
+    } catch {
+      toast('未能同步到服务器，新增行未保存。');
+      return;
+    }
+    state.categoryId = null;
+    state.filters = {};
+    state.sortKey = null;
+    state.page = 1;
+    render();
+    const findNewRow = () => $(`[data-inline-dataset="${dataset}"][data-row="${row.n}"]`)
+      || $(`[data-shipment-date="${row.n}"],[data-shipment-owner="${row.n}"],[data-shipment-project="${row.n}"],[data-shipment-account="${row.n}"]`)
+      || $(`#table-content tbody tr[data-shipment-row="${row.n}"],#table-content tbody tr[data-select-row="${row.n}"],#table-content tbody tr.is-new-row`);
+    if (!findNewRow()) {
+      const pageSize = canEdit(dataset) ? state.arPageSize : state.pageSize;
+      const index = displayed.findIndex(record => record.n === row.n);
+      if (index >= 0) {
+        state.page = Math.floor(index / pageSize) + 1;
+        render();
+      }
+    }
+    $('#table-content > .table-wrap')?.scrollTo({ top:0 });
+    findNewRow()?.focus({ preventScroll:true });
+    toast('已新增一行，可直接填写并自动保存。');
+  }
+
   function renderAfterRecordAction(dataset) {
     const wrap = dataset === 'shipments' ? $('#table-content > .table-wrap') : null;
     const scroll = wrap ? [wrap.scrollLeft,wrap.scrollTop] : null;
@@ -6248,9 +6776,56 @@ await (async function(){
     if (scroll) $('#table-content > .table-wrap')?.scrollTo(...scroll);
   }
 
+  async function syncDeleteShipmentSales(targets,shipDataset = 'shipments',salesDataset = 'sales') {
+    if (!canDo('edit','sales')) return 0;
+    const groups = new Map();
+    for (const row of targets) {
+      const record = applyReceivableEdit(shipDataset,row);
+      const date = String(record.date ?? '').trim();
+      const project = String(record.project ?? '').trim();
+      if (!date || !project) continue;
+      const key = JSON.stringify([date,project]);
+      if (!groups.has(key)) groups.set(key,{ date,project,records:[] });
+      groups.get(key).records.push(record);
+    }
+    const syncKeys = new Set(['n','local','dataset','status','date','project','customer','account','owner',...shipmentSyncFields]);
+    let synced = 0;
+    for (const group of groups.values()) {
+      const stillUsed = receivableBase(shipDataset).some(raw => {
+        const record = applyReceivableEdit(shipDataset,raw);
+        return String(record.date ?? '').trim() === group.date && String(record.project ?? '').trim() === group.project;
+      });
+      if (stillUsed) continue;
+      const salesRows = receivableBase(salesDataset).filter(raw => {
+        const record = applyReceivableEdit(salesDataset,raw);
+        return String(record.date ?? '').trim() === group.date && String(record.project ?? '').trim() === group.project;
+      });
+      for (const raw of salesRows) {
+        const record = applyReceivableEdit(salesDataset,raw);
+        const matches = shipmentSyncFields.filter(field => {
+          const value = String(record[field] ?? '');
+          return value !== '' && group.records.some(item => String(item[field] ?? '') === value);
+        });
+        const hasValues = shipmentSyncFields.some(field => String(record[field] ?? '') !== '');
+        if (!matches.length && hasValues) continue;
+        const extraKeys = raw.local ? Object.keys(raw).filter(field => !syncKeys.has(field) && raw[field] !== null && raw[field] !== undefined && raw[field] !== '') : [];
+        if (raw.local && !extraKeys.length) {
+          newReceivables = await updateLocalChanges(newReceivablesKey,[],latest => latest.filter(item => !(item.n === raw.n && (item.dataset ?? 'receivable') === salesDataset)));
+          synced++;
+          continue;
+        }
+        if (!matches.length) continue;
+        const patch = Object.fromEntries(matches.map(field => [field,null]));
+        await saveReceivableChange(salesDataset,raw,patch);
+        synced++;
+      }
+    }
+    return synced;
+  }
+
   async function deleteRecords(dataset, rowNumbers) {
     const targets = [...new Set(rowNumbers)].map(n => sourceRecord(dataset,n)).filter(Boolean);
-    if (!targets.length) return 0;
+    if (!targets.length) return { count: 0,synced: 0 };
     const localRows = targets.filter(row => row.local);
     const importedRows = targets.filter(row => !row.local);
     if (localRows.length) {
@@ -6266,7 +6841,16 @@ await (async function(){
       });
     }
     for (const row of targets) state.selected.delete(row.n);
-    return targets.length;
+    let synced = 0;
+    const shipKey = shipStorageKey(dataset);
+    if (dataset === 'shipments' && isShipDataset(shipKey)) {
+      try {
+        synced = await syncDeleteShipmentSales(targets,shipKey,shipKey === SHIP2027_KEY ? 'sales2027' : 'sales');
+      } catch {
+        synced = 0;
+      }
+    }
+    return { count: targets.length,synced };
   }
 
   function openDeleteConfirm(dataset, rowNumbers) {
@@ -6293,10 +6877,11 @@ await (async function(){
       controls.forEach(item => { item.disabled = true; });
       categoryDialog.dataset.busy = 'true';
       try {
-        const count = await deleteRecords(dataset,records.map(record => record.n));
+        const { count,synced } = await deleteRecords(dataset,records.map(record => record.n));
         categoryDialog.close();
         renderAfterRecordAction(dataset);
-        toast(count === 1 ? '记录已删除。' : `已删除 ${count} 条记录。`);
+        const syncNote = synced ? `已同步删除销售日报 ${synced} 行。` : '';
+        toast(`${count === 1 ? '记录已删除。' : `已删除 ${count} 条记录。`}${syncNote}`);
       } catch {
         $('#delete-result').textContent = '未能同步到服务器，删除未完成。';
         controls.forEach(item => { item.disabled = false; });
@@ -6630,11 +7215,9 @@ await (async function(){
         try {
           await localWrite('sources',next);
           outcome.push(['服务器',`已更新 ${imported.size} 份数据源`]);
-        } catch(error) {
-          outcome.push(['服务器',error.message,true]);log('');delete importer.dataset.busy;
-          close.disabled=submit.disabled=form.elements.files.disabled=false;return;
+        } catch {
+          outcome.push(['服务器','数据已载入本页，关闭页面前可查看与导出。',true]);
         }
-
         sources = next;
         data = model.collect(sources);
         state.period = '';
@@ -6735,12 +7318,18 @@ await (async function(){
       openShipmentRemark(control);
     } else if ('recordNote' in action) {
       openRecordNote(control);
-    } else if ('shipmentPicker' in action || 'shipmentFreight' in action || 'shipmentOwner' in action || 'shipmentVehicle' in action) {
+    } else if ('shipmentPicker' in action || 'shipmentFreight' in action || 'shipmentOwner' in action || 'shipmentVehicle' in action || 'shipmentDate' in action || 'shipmentProject' in action || 'salesAccount' in action) {
       event.preventDefault();
       toggleShipmentPicker(control);
     } else if (action.view === 'ar' && state.view === 'ar') {
       state.arExpanded = !state.arExpanded;
       renderSubNavigation('ar',state.arExpanded);
+    } else if (action.view === 'sales' && isSalesView(state.view)) {
+      state.salesExpanded = !state.salesExpanded;
+      renderSubNavigation('sales',state.salesExpanded);
+    } else if (action.view === 'shipping' && isShippingView(state.view)) {
+      state.shippingExpanded = !state.shippingExpanded;
+      renderSubNavigation('shipping',state.shippingExpanded);
     } else if (action.view === 'purchase' && state.view === 'purchase') {
       state.purchaseExpanded = !state.purchaseExpanded;
       renderSubNavigation('purchase',state.purchaseExpanded);
@@ -6767,11 +7356,11 @@ await (async function(){
         let parent = summaryFolders.find(folder => folder.id === action.navDataset)?.parentId;
         while (parent) { expandedSummaryFolders.add(parent); parent = summaryFolders.find(folder => folder.id === parent)?.parentId; }
       }
-      navigate(action.navGroup,action.navDataset);
+      navigate(action.navView || action.navGroup,action.navDataset);
     }
 
     else if (action.tab) navigate(state.view,action.tab);
-    else if (action.category) navigate('shipping','shipments',{},action.category);
+    else if (action.category) navigate(isShippingView(state.view) ? state.view : 'shipping','shipments',{},action.category);
     else if ('newSummaryFolder' in action) openSummaryFolderDialog(null,action.newSummaryFolder || null);
     else if ('renameSummaryFolder' in action) openSummaryFolderDialog(summaryFolders.find(folder => folder.id === action.renameSummaryFolder));
     else if ('deleteSummaryFolder' in action) openSummaryFolderDelete(summaryFolders.find(folder => folder.id === action.deleteSummaryFolder));
@@ -6820,6 +7409,8 @@ await (async function(){
       render();
       const attribute = action.chart ? 'chart' : 'chart-month';
       $(`[data-${attribute}="${action.chart || action.chartMonth}"]`)?.focus({preventScroll:true});
+    } else if ('addRow' in action) {
+      addTableRow(action.addRow || state.dataset);
     } else if ('createReceivable' in action) {
       openRecordEditor('receivable',null,control);
     } else if (action.edit) {
@@ -6861,8 +7452,25 @@ await (async function(){
   });
   document.addEventListener('change',event => {
     const control = event.target;
-    if (control.id === 'overview-period') {
-
+    if (control.id === 'settings-import-input') {
+      if (!isAdminSession() || !canAccessView('settings')) return;
+      const file = control.files?.[0];
+      control.value = '';
+      if (!file) return;
+      file.text().then(async text => {
+        try {
+          if (!isAdminSession() || !canAccessView('settings')) return;
+          const parsed = JSON.parse(text);
+          const list = Array.isArray(parsed) ? parsed : parsed?.users;
+          if (!Array.isArray(list) || !list.length) throw new Error('格式无效');
+          systemUsers = normalizeSystemUsers(await updateLocalChanges(systemUsersKey,defaultSystemUsers(),() => list));
+          if (!authenticatedUser()) logoutUser('账号配置已更新，请重新登录。');
+          else { render(); toast(`已导入 ${systemUsers.length} 个注册人配置。`); }
+        } catch {
+          toast('配置文件格式无效，导入失败。');
+        }
+      });
+    } else if (control.id === 'overview-period') {
       state.period = control.value;
       render();
       $('#overview-period')?.focus({preventScroll:true});
@@ -6918,16 +7526,118 @@ await (async function(){
       content.focus({preventScroll:true});
     } else if (state.view === 'purchase' && state.dataset === 'categories') render();
   }
-
   window.addEventListener('hashchange',renderProductRoute);
 
-  await applyWorkspace();
+  try { await applyWorkspace(); } catch (error) {
+    document.body.classList.add('is-locked');
+    document.getElementById('auth-gate').hidden=false;
+    document.getElementById('boot-message').textContent='工作台加载失败，请检查网络后重试。';
+    document.getElementById('boot-retry').hidden=false;
+    console.error('Unable to load workspace',error);
+    return;
+  }
   $('#cloud-status').addEventListener('click',()=>syncNow(true));
   $('#cloud-reload').addEventListener('click',()=>syncNow(true));
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
   window.addEventListener('online',()=>syncNow());
   window.addEventListener('offline',()=>cloud.mark('网络已断开','warning'));
   setInterval(()=>syncNow(),12000);
+
+  (() => {
+    const columnWidthKey = 'projectSummaryColumnWidths';
+    const minColWidth = 56,maxColWidth = 900;
+    const readWidths = () => { try { return JSON.parse(localStorage.getItem(columnWidthKey)) ?? {}; } catch { return {}; } };
+    const writeWidths = store => { try { localStorage.setItem(columnWidthKey,JSON.stringify(store)); } catch {} };
+    const ruleFor = (dataset,key,width) => `table.data-table.dataset-${dataset} [data-col="${key}"] { width:${width}px; min-width:${width}px; max-width:${width}px; }`
+      + `\ntable.data-table.dataset-${dataset} [data-col="${key}"] :is(.row-input,.row-choice,.shipment-cell-value,.shipment-freight-trigger) { width:100%; min-width:0; max-width:100%; }`;
+    const applyRules = (dataset,widths) => {
+      let style = document.getElementById(`col-width-style-${dataset}`);
+      if (!style) { style = document.createElement('style'); style.id = `col-width-style-${dataset}`; document.head.appendChild(style); }
+      style.textContent = Object.entries(widths ?? {}).map(([key,value]) => ruleFor(dataset,key,Math.round(value))).join('\n');
+      if (typeof refreshStretchLayout === 'function') refreshStretchLayout(dataset);
+    };
+    const initialWidths = readWidths();
+    ['shipments','sales'].forEach(dataset => applyRules(dataset,initialWidths[dataset]));
+    let drag = null,badge = null;
+    const showBadge = (handle,width) => {
+      if (!badge) { badge = document.createElement('div'); badge.className = 'col-resize-badge'; badge.setAttribute('aria-hidden','true'); document.body.appendChild(badge); }
+      const rect = handle.getBoundingClientRect();
+      badge.textContent = `${width} px`;
+      badge.style.left = `${Math.round(rect.left + rect.width / 2)}px`;
+      badge.style.top = `${Math.round(rect.top + 30)}px`;
+      badge.hidden = false;
+    };
+    const hideBadge = () => { if (badge) badge.hidden = true; };
+    document.addEventListener('pointerdown',event => {
+      const handle = event.target?.closest?.('.col-resize-handle');
+      if (!handle || drag) return;
+      const table = handle.closest('table[data-resize-dataset]');
+      if (!table) return;
+      const dataset = table.dataset.resizeDataset;
+      const key = handle.dataset.colResize;
+      const header = handle.closest('th');
+      if (!dataset || !key || !header) return;
+      event.preventDefault();
+      const startWidth = Math.round(header.getBoundingClientRect().width);
+      drag = {
+        dataset,key,handle,
+        startX:event.clientX,
+        startWidth,
+        widths:{ ...(readWidths()[dataset] ?? {}) },
+        current:null,
+      };
+      handle.classList.add('is-active');
+      document.body.classList.add('is-col-resizing');
+      showBadge(handle,startWidth);
+      try { handle.setPointerCapture(event.pointerId); } catch {}
+    });
+    document.addEventListener('pointermove',event => {
+      if (!drag) return;
+      const width = Math.max(minColWidth,Math.min(maxColWidth,Math.round(drag.startWidth + event.clientX - drag.startX)));
+      drag.current = width;
+      applyRules(drag.dataset,{ ...drag.widths,[drag.key]:width });
+      showBadge(drag.handle,width);
+    });
+    const finishDrag = () => {
+      if (!drag) return;
+      const active = drag;
+      drag = null;
+      active.handle.classList.remove('is-active');
+      document.body.classList.remove('is-col-resizing');
+      hideBadge();
+      if (active.current == null) return;
+      const store = readWidths();
+      store[active.dataset] = { ...active.widths,[active.key]:active.current };
+      writeWidths(store);
+    };
+    document.addEventListener('pointerup',finishDrag);
+    document.addEventListener('pointercancel',finishDrag);
+    document.addEventListener('click',event => {
+      const reset = event.target?.closest?.('[data-reset-col-widths]');
+      if (!reset) return;
+      const dataset = reset.dataset.resetColWidths;
+      if (!dataset) return;
+      const store = readWidths();
+      delete store[dataset];
+      writeWidths(store);
+      applyRules(dataset,{});
+    });
+    document.addEventListener('dblclick',event => {
+      const handle = event.target?.closest?.('.col-resize-handle');
+      if (!handle) return;
+      const table = handle.closest('table[data-resize-dataset]');
+      if (!table) return;
+      const dataset = table.dataset.resizeDataset;
+      const key = handle.dataset.colResize;
+      const store = readWidths();
+      const widths = { ...(store[dataset] ?? {}) };
+      if (!Object.hasOwn(widths,key)) return;
+      delete widths[key];
+      store[dataset] = widths;
+      writeWidths(store);
+      applyRules(dataset,widths);
+    });
+  })();
 
   (() => {
     const shell = document.querySelector('.shell');

@@ -1,5 +1,5 @@
 const writableDocs={
-  receivableEdits:'编辑台账', deletedReceivables:'删除记录', newReceivables:'维护应收', notes:'维护跟进记录', sources:'导入工作簿',
+  receivableEdits:'编辑台账', deletedReceivables:'删除记录', newReceivables:'维护应收', notes:'维护跟进记录', sources:'导入工作簿', salesAccounts:'维护收款单位',
   shippingCategories:'调整发货分类',shipmentOwners:'添加发货负责人',shipmentVehicles:'添加车辆',projectSummaryFolders:'维护文件夹',
   projectSummaryAttachments:'维护项目附件',procurement:'维护采购资料'
 };
@@ -20,6 +20,10 @@ const fieldsByDataset={
   contracts:'seq project date customer account net ratio tax contract installation transport prepay bookingCycle terms hold method',
   archive:'seq year owner category project contract status settlement amount invoice booked bookedRatio unbooked receipt offset paid balance bookedReceiptRatio shipmentReceiptRatio progress ratio hold holdRatio dueDate holdAmount customer account settlementDate note'
 };
+const validDatasets=new Set(['receivable','shipments','shipments2027','sales','sales2027','retail','retail2027','settlements','settlements2027','gifts','gifts2027','salesNotes','salesNotes2027']);
+const rowBase=ds=>ds&&ds.endsWith('2027')?ds.slice(0,-4):ds;
+const rowModule=ds=>{const base=rowBase(ds);return base==='shipments'?'shipping':['sales','retail','settlements','gifts','salesNotes'].includes(base)?'sales':'ar'};
+const fieldsFor=ds=>fieldsByDataset[rowBase(ds)]||'';
 const valid=(ok,msg='提交的数据格式不正确。')=>check(ok,400,msg);
 const unchanged=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const simple=v=>v===null||Number.isFinite(v)||typeof v==='string'&&v.length<=16000;
@@ -38,8 +42,8 @@ function indexRows(rows,field='id'){
   return map
 }
 function validateFields(user,ds,prev,next,row){
-  valid(fieldsByDataset[ds]&&plain(next)&&plain(prev));
-  const allowed=fieldsByDataset[ds].split(' ');
+  valid(fieldsFor(ds)&&plain(next)&&plain(prev));
+  const allowed=fieldsFor(ds).split(' ');
   const locked=user.modulePerms.shipping?.lockedFields||[];
   for(const field of keysChanged(prev,next)){
     valid(allowed.includes(field));
@@ -49,8 +53,9 @@ function validateFields(user,ds,prev,next,row){
       check(!locked.includes(col),403,'该发货列已由管理员锁定。')
     }
   }
-  const owner=Object.hasOwn(next,'owner')?next.owner:row.owner;
-  check(allowedOwner(user,owner),403,'负责人不在你的数据范围内。')
+  const hasOwner=Object.hasOwn(next,'owner')||Object.hasOwn(row||{},'owner');
+  const owner=Object.hasOwn(next,'owner')?next.owner:(row||{}).owner;
+  if(hasOwner)check(allowedOwner(user,owner),403,'负责人不在你的数据范围内。')
 }
 function mergeLedger(key,p,actor,value){
   const base=p.docs[key],out={...p.raw[key]};
@@ -78,20 +83,37 @@ function mergeLedger(key,p,actor,value){
   return out
 }
 function mergeReceivables(p,actor,value){
-  check(can(actor,'ar'));
+  check(can(actor,'ar')||can(actor,'sales')||can(actor,'shipping'));
   const before=indexRows(p.docs.newReceivables,'n'),after=indexRows(value,'n');
   const ids=new Set(p.raw.newReceivables.map(x=>x.n));
   for(const [n,r] of after){
     const prev=before.get(n);
     if(unchanged(prev,r))continue;
-    check(can(actor,'ar','edit')&&(prev||!ids.has(n)));
-    valid(r.local===true&&shortText(r.project,1000));
-    const {local,n:seq,...patch}=r;
-    const {local:wasLocal,n:oldSeq,...old}=prev||{};
-    validateFields(actor,'receivable',old,patch,{})
+    valid(plain(r)&&r.local===true&&Number.isSafeInteger(r.n)&&r.n<0);
+    const ds=r.dataset||'receivable';
+    valid(validDatasets.has(ds));
+    const mod=rowModule(ds);
+    check(can(actor,mod,'edit')&&(prev||!ids.has(n)));
+    valid(r.project===undefined||r.project===null||(typeof r.project==='string'&&r.project.length<=1000));
+    const {local:wasLocal,n:oldN,dataset:oldDs,...old}=prev||{};
+    const {local:isLocal,n:newN,dataset:newDs,...patch}=r;
+    const allowed=new Set([...fieldsFor(ds).split(' '),'status']);
+    for(const field of keysChanged(old,patch)){
+      valid(allowed.has(field));
+      if(Object.hasOwn(patch,field))valid(simple(patch[field]));
+      if(mod==='shipping'){
+        const col=field.startsWith('freight')&&field!=='freight'?'note':field;
+        check(!actor.modulePerms.shipping?.lockedFields?.includes(col),403,'该发货列已由管理员锁定。');
+      }
+    }
+    const owner=Object.hasOwn(patch,'owner')?patch.owner:(Object.hasOwn(old,'owner')?old.owner:actor.name);
+    check(allowedOwner(actor,owner),403,'负责人不在你的数据范围内。');
   }
-  for(const n of before.keys())if(!after.has(n))check(can(actor,'ar','delete'));
-  return [...value,...p.raw.newReceivables.filter(r=>!before.has(r.n))]
+  for(const n of before.keys())if(!after.has(n)){
+    const prev=before.get(n);
+    check(can(actor,rowModule(prev?.dataset||'receivable'),'delete'));
+  }
+  return [...value,...p.raw.newReceivables.filter(r=>!before.has(r.n))];
 }
 function mergeFolders(p,actor,value){
   check(can(actor,'projectSummary'));
@@ -179,6 +201,11 @@ function combine(key,value,p,actor){
       valid(p.docs[key].every(x=>value.includes(x)));
       if(field==='owner')check(value.every(v=>allowedOwner(actor,v)));
       return Array.from(new Set([...p.raw[key],...value]))
+    }
+    case 'salesAccounts':{
+      check(can(actor,'sales','edit')||can(actor,'shipping','edit'));
+      valid(Array.isArray(value)&&value.every(x=>shortText(x,80)));
+      return Array.from(new Set([...(p.raw.salesAccounts||[]),...value]));
     }
     case 'procurement':{
       check(can(actor,'purchase','edit'));

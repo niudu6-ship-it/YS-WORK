@@ -7,6 +7,9 @@ const groups={
 const allScope=u=>u.builtIn||u.dataScope==='all';
 const allowedOwner=(u,name)=>allScope(u)||(u.dataScope==='self'?[u.name]:u.allowedOwners).includes(String(name||'').trim());
 const moduleFor=source=>source==='tianxi'?'sources':source;
+const baseDataset=ds=>ds&&ds.endsWith('2027')?ds.slice(0,-4):ds;
+const moduleForRow=ds=>{const base=baseDataset(ds);return base==='shipments'?'shipping':['sales','retail','settlements','gifts','salesNotes'].includes(base)?'sales':'ar'};
+const optionalDocs={salesAccounts:[]};
 const visibleSource=(actor,source)=>can(actor,moduleFor(source))&&(source!=='tianxi'||allScope(actor));
 function keyFor(ds,r){
   if(r.local)return JSON.stringify([ds,'local',r.n]);
@@ -39,7 +42,9 @@ async function head(env){
   return {...state,refs:JSON.parse(state.refs)}
 }
 async function loadDoc(env,state,key){
-  const ref=state.refs[key];check(!!ref,503,'资料尚未就绪。');
+  const ref=state.refs[key];
+  if(!ref&&Object.hasOwn(optionalDocs,key))return structuredClone(optionalDocs[key]);
+  check(!!ref,503,'资料尚未就绪。');
   const object=await env.BUCKET.get(ref);
   check(object,503,'无法读取资料，请稍后再试。');
   return object.json()
@@ -62,7 +67,7 @@ function takeMap(raw,allowed){
   return Object.fromEntries(Object.entries(raw||{}).filter(([k])=>allowed.has(k)))
 }
 function requiredDocs(user,key){
-  const ledger=['sources','receivableEdits','deletedReceivables','newReceivables'];
+  const ledger=['sources','receivableEdits','deletedReceivables','newReceivables','salesAccounts'];
   const shipping=['shippingCategories','shipmentOwners','shipmentVehicles'];
   const summary=['projectSummaryFolders','projectSummaryAttachments','projectLinks'];
   const out=new Set();
@@ -109,10 +114,15 @@ async function project(env,h,actor,key){
   for(const k of blocked)records.delete(k);
   docs.receivableEdits=takeMap(raw.receivableEdits,notes);
   docs.deletedReceivables=takeMap(raw.deletedReceivables,deletions);
-  if(can(actor,'ar')){
-    docs.newReceivables=(raw.newReceivables||[]).filter(r=>allowedOwner(actor,r.owner));
-    docs.newReceivables.forEach(r=>notes.add(keyFor('receivable',r)))
+  docs.newReceivables=[];
+  for(const r of (raw.newReceivables||[])){
+    const ds=r.dataset||'receivable';
+    if(!can(actor,moduleForRow(ds))||!allowedOwner(actor,r.owner))continue;
+    docs.newReceivables.push(r);
+    notes.add(keyFor(ds,r));
+    if(baseDataset(ds)!==ds)notes.add(keyFor(baseDataset(ds),r));
   }
+  docs.salesAccounts=raw.salesAccounts||[];
   if(raw.notes&&can(actor,'notes'))docs.notes=takeMap(raw.notes,notes);
   const members=shipmentKeys(docs.sources.shipping?.data?.shipments||[]);
   if(can(actor,'shipping')){
