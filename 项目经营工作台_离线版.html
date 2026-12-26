@@ -1382,7 +1382,7 @@ body.is-col-resizing .data-table.is-resizable tbody td[data-col] { transition:ba
         <div data-page-node-id="GComirMP1CRW3sMArQokeL" aria-label="采购子台账" class="subnav" hidden id="purchase-nav" role="group"></div>
       </nav>
       <nav data-page-node-id="bC7w5YibD96uPSPFFjaAtN" aria-label="跟进与数据" class="nav secondary-nav">
-        <button data-page-node-id="gi8EQYWgzAtJGw5BiGad0d" data-view="notes"><span data-page-node-id="j9I4UlSibH5QyPZVf2QdgZ" aria-hidden="true" class="nav-icon icon-check"></span><!--pnid:GYhmP0pJl0CjM0Lwhfpkft-->跟进记录</button>
+        <button data-page-node-id="gi8EQYWgzAtJGw5BiGad0d" data-view="notes"><span data-page-node-id="j9I4UlSibH5QyPZVf2QdgZ" aria-hidden="true" class="nav-icon icon-check"></span><!--pnid:GYhmP0pJl0CjM0Lwhfpkft-->跟进仓</button>
         <button data-page-node-id="0ueIKiLfajkmcvo727S22C" data-view="sources"><span data-page-node-id="HDwZWtmOjdhgowHuiQawpy" aria-hidden="true" class="nav-icon icon-stack"></span><!--pnid:g6QNHNIFSKlvt2vhz9MGY6-->数据来源</button>
         <button data-view="settings" aria-controls="settings-nav" aria-expanded="false"><span aria-hidden="true" class="nav-icon icon-gear"></span>系统设置<span class="nav-chevron" aria-hidden="true"></span></button>
         <div id="settings-nav" class="subnav" role="group" aria-label="系统设置子菜单" hidden></div>
@@ -3162,7 +3162,7 @@ globalThis.WorkbenchProcurementSeedContacts = [{"id":"tile-2026-01","name":"张�
     projectSummary:{ title:'项目汇总', tabs:[], description:'管理项目汇总文件夹。' },
     tianxi:{ title:'海信天玺', tabs:['tianxiShip','tianxiMaterials','tianxiPay','tianxiPurchase'], description:'按专项表核对发货金额、材料用量及回款。' },
     purchase:{ title:'采购', tabs:['engineering','home','contacts','categories'] },
-    notes:{ title:'跟进记录', tabs:['notes'], description:'集中查看本机保存的跟进状态和备注。' },
+    notes:{ title:'跟进仓', tabs:['notes'], description:'集中查看本机保存的跟进状态和备注。' },
     sources:{ title:'数据来源' },
     settings:{ title:'系统设置', tabs:['employees'], labels:{employees:'员工管理'}, description:'管理工作台注册人账号，按模块、操作类型与数据范围配置使用权限。' },
   };
@@ -3200,7 +3200,7 @@ globalThis.WorkbenchProcurementSeedContacts = [{"id":"tile-2026-01","name":"张�
     tianxiMaterials:{ label:'材料用量', columns:['project','site','unitPrice','planned','actual','amount'], totals:['amount'], note:'逐项显示原表合同数量、累计发货数量及金额。用量含不同计量单位。' },
     tianxiPay:{ label:'专项回款', columns:['receiptDate','project','customer','receipt','booked','invoice','note'], dates:['receiptDate','bookDate','invoiceDate'], totals:['receipt','booked','invoice'] },
     tianxiPurchase:{ label:'采购参考', columns:['project','site','unit','qty','unitPrice','note'], labels:{project:'材料名称',site:'规格型号',unitPrice:'含税采购价（元）',note:'询价备注'} },
-    notes:{ label:'跟进记录', columns:['project','dataset','localStatus','updated','localNote'], status:true, note:'点开记录继续更新状态。重新导入 Excel 时，跟进保留在目前的浏览器中。' },
+    notes:{ label:'跟进仓', columns:['project','dataset','localStatus','updated','localNote'], status:true, note:'点开记录继续更新状态。重新导入 Excel 时，跟进保留在目前的浏览器中。' },
   };
   Object.assign(config.receivable.labels,{
     contract:'合同值（元）',settlement:'结算值（元）',amount:'发货量（元）',paid:'合计已回款（元）',ratio:'进度付款比例',
@@ -3324,7 +3324,7 @@ globalThis.WorkbenchProcurementSeedContacts = [{"id":"tile-2026-01","name":"张�
     { key:'ar', label:'项目应收', desc:'日常应收、零星/老旧项目、在建/结算、合同与回款', caps:['view','edit','delete','export'] },
     { key:'projectSummary', label:'项目汇总', desc:'项目文件夹与附件资料管理', caps:['view','edit','delete','export'] },
     { key:'purchase', label:'采购', desc:'工程采购、家装采购、材料对接人与岩板材料分类', caps:['view','edit','export'] },
-    { key:'notes', label:'跟进记录', desc:'集中查看与维护本地跟进状态和备注', caps:['view','edit','delete','export'] },
+    { key:'notes', label:'跟进仓', desc:'集中查看与维护本地跟进状态和备注', caps:['view','edit','delete','export'] },
     { key:'sources', label:'数据来源', desc:'查看已载入的 Excel 来源表与核对信息', caps:['view','import'] },
     { key:'settings', label:'系统设置', desc:'包含员工管理，可添加账号、重置密码及修改所有员工权限', caps:['view'] },
   ];
