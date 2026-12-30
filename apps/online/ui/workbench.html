@@ -2243,7 +2243,7 @@ root.WorkbenchMaterialCatalog = {"categories":[],"products":[]};
       const contactCategory = baseCategories.includes(categoryFilter) ? categoryFilter : '';
       const filter = catalog ? '' : `<select id="purchase-category-filter" aria-label="材料分类筛选">${choices(contacts ? baseCategories : categories(),contacts ? contactCategory : categoryFilter,'全部分类')}${contacts ? '' : option('unclassified','待分类',categoryFilter)}</select>`;
       const typeFilter = contacts ? `<select id="purchase-contact-type-filter" aria-label="对接类型筛选">${choices(contactTypes,contactTypes.includes(contactTypeFilter) ? contactTypeFilter : '','全部类型')}</select>` : '';
-      const stage = !contacts && !catalog ? `<select id="purchase-stage-filter" aria-label="采购状态筛选">${choices(stages,stageFilter,'全部状态')}</select>${allowExport ? `<button class="button" data-purchase-action="export" ${visibleItems().length ? '' : 'disabled'}>导出 CSV</button>` : ''}` : '';
+      const stage = !contacts && !catalog ? `<select id="purchase-stage-filter" aria-label="采购状态筛选">${choices(stages,stageFilter,'全部状态')}</select>${allowExport ? `<button class="button" data-purchase-action="export" ${visibleItems().length ? '' : 'disabled'}>导出 Excel 表格</button>` : ''}` : '';
       return `<div class="page-heading purchase-heading"><div><h1>${labels[pane]}</h1><p>${description}</p></div><div class="form-actions">${actions}</div></div>
         <section class="panel" aria-label="${labels[pane]}" ${catalog ? 'id="catalog-panel"' : ''}>${catalog ? catalogPanel() : `<div class="toolbar"><input id="purchase-search" type="search" aria-label="搜索${labels[pane]}" value="${escape(query)}" placeholder="${contacts ? '搜索姓名、单位、类型或联系方式' : '搜索项目、材料、规格或供应商'}">${filter}${typeFilter}${stage}</div><div id="procurement-results">${table()}</div>`}</section>`;
     }
@@ -2856,7 +2856,7 @@ root.WorkbenchMaterialCatalog = {"categories":[],"products":[]};
         return [item.project,item.material,item.category,item.specification,item.qty,item.unit,item.requirements,item.stage,
           workspace.contacts.find(person => person.id === item.contactId)?.name,item.quotes.length,selected?.supplier,selected?.model,selected?.price,selected?.unit,selected?.tax,selected?.delivery];
       });
-      downloadCsv(labels[pane],[['项目','材料','分类','规格','数量','需求单位','材料要求','状态','对接人','询价条数','选定供应商','货号','选定单价（元）','计价单位','税价口径','库存与交期'],...rows]);
+      downloadExcel(labels[pane],[['项目','材料','分类','规格','数量','需求单位','材料要求','状态','对接人','询价条数','选定供应商','货号','选定单价（元）','计价单位','税价口径','库存与交期'],...rows]);
       toast(`已导出 ${rows.length} 项采购需求。`);
     }
 
@@ -3234,7 +3234,7 @@ root.WorkbenchMaterialCatalog = {"categories":[],"products":[]};
   const systemActions = [
     { key:'edit', label:'编辑 / 新增', hint:'行内修改、编辑弹窗、新建记录与维护资料' },
     { key:'delete', label:'删除数据', hint:'删除台账行、分类、文件夹及附件' },
-    { key:'export', label:'导出数据', hint:'导出 CSV 与下载归档文件' },
+    { key:'export', label:'导出数据', hint:'导出 Excel 表格与下载归档文件' },
     { key:'import', label:'导入 Excel', hint:'导入并替换线上台账数据' },
   ];
   function buildModulePerms(source, builtIn = false) {
@@ -4544,7 +4544,7 @@ root.WorkbenchMaterialCatalog = {"categories":[],"products":[]};
       ${special ? `<button class="button" type="button" id="clear-special" title="取消此筛选">${special} ×</button>` : ''}
       ${hasFieldPicker ? `<button class="button field-toggle" type="button" data-full-columns>${full ? '仅看常用字段' : '查看全部字段'}</button><button class="button field-toggle" type="button" data-choose-fields aria-haspopup="dialog">选择字段</button>` : ''}
       ${['shipments','sales'].includes(dataset) ? `<button class="button col-reset-button" type="button" data-reset-col-widths="${dataset}" title="把发货明细/项目日报的所有列宽恢复为默认宽度（也可双击表头右侧竖线只恢复单列）">重置列宽</button>` : ''}
-      ${canDo('export') ? '<button class="button" id="export-table" type="button">导出 CSV</button>' : ''}</div>`;
+      ${canDo('export') ? '<button class="button" id="export-table" type="button">导出 Excel 表格</button>' : ''}</div>`;
   }
 
   function distinctValues(rows,field) {
@@ -7155,6 +7155,63 @@ root.WorkbenchMaterialCatalog = {"categories":[],"products":[]};
     setTimeout(() => URL.revokeObjectURL(url),1000);
   }
 
+  function xlsxCellRef(row,col) {
+    let letters = '';
+    for (let n = col + 1; n > 0; n = Math.floor((n - 1) / 26)) letters = String.fromCharCode(65 + (n - 1) % 26) + letters;
+    return `${letters}${row}`;
+  }
+  function xlsxEscape(text) {
+    return String(text).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function downloadExcel(filename,rows) {
+    const enc = new TextEncoder();
+    const sheetRows = rows.map((row,ri) => `<row r="${ri + 1}">${row.map((value,ci) => {
+      const ref = xlsxCellRef(ri + 1,ci);
+      if (typeof value === 'number' && Number.isFinite(value)) return `<c r="${ref}"><v>${value}</v></c>`;
+      const text = String(value ?? '');
+      return text === '' ? '' : `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xlsxEscape(text)}</t></is></c>`;
+    }).join('')}</row>`).join('');
+    const files = [
+      ['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
+      ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+      ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
+      ['xl/worksheets/sheet1.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${sheetRows}</sheetData></worksheet>`],
+    ];
+    const crcTable = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); crcTable[n] = c >>> 0; }
+    const crc32 = bytes => { let c = 0xffffffff; for (const b of bytes) c = crcTable[(c ^ b) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+    const parts = [], central = [];
+    let offset = 0;
+    for (const [name, content] of files) {
+      const nameBytes = enc.encode(name), data = enc.encode(content), crc = crc32(data), size = data.length;
+      const local = new Uint8Array(30 + nameBytes.length), lv = new DataView(local.buffer);
+      lv.setUint32(0,0x04034b50,true); lv.setUint16(4,20,true); lv.setUint16(6,0x0800,true);
+      lv.setUint32(14,crc,true); lv.setUint32(18,size,true); lv.setUint32(22,size,true);
+      lv.setUint16(26,nameBytes.length,true); local.set(nameBytes,30);
+      parts.push(local,data);
+      const dir = new Uint8Array(46 + nameBytes.length), dv = new DataView(dir.buffer);
+      dv.setUint32(0,0x02014b50,true); dv.setUint16(4,20,true); dv.setUint16(6,20,true); dv.setUint16(8,0x0800,true);
+      dv.setUint32(16,crc,true); dv.setUint32(20,size,true); dv.setUint32(24,size,true);
+      dv.setUint16(28,nameBytes.length,true); dv.setUint32(42,offset,true); dir.set(nameBytes,46);
+      central.push(dir);
+      offset += local.length + size;
+    }
+    const cdSize = central.reduce((sum,item) => sum + item.length, 0);
+    const end = new Uint8Array(22), ev = new DataView(end.buffer);
+    ev.setUint32(0,0x06054b50,true); ev.setUint16(8,files.length,true); ev.setUint16(10,files.length,true);
+    ev.setUint32(12,cdSize,true); ev.setUint32(16,offset,true);
+    const blob = new Blob([...parts,...central,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `${filename.replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_')}.xlsx`;
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url),1000);
+  }
+
   function exportTable() {
     if (!canDo('export')) { toast('当前注册人无导出权限。'); return; }
     if (!displayed.length) return;
@@ -7168,7 +7225,7 @@ root.WorkbenchMaterialCatalog = {"categories":[],"products":[]};
     if (dataset !== 'notes') fields.push('n');
     const rows = [fields.map(key => headingLabel(dataset,key)), ...displayed.map(item => fields.map(key => key === 'n' && item.local ? '' : item[key] ?? item.raw?.[key] ?? item.errors?.[key]))];
     const filename = `${activeCategory()?.name ?? info.label}${state.filters.month ? '-' + state.filters.month : ''}`;
-    downloadCsv(filename,rows);
+    downloadExcel(filename,rows);
     toast(`已导出 ${whole.format(displayed.length)} 条筛选结果。`);
   }
 
