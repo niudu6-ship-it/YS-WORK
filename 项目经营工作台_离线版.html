@@ -1340,6 +1340,9 @@ body.is-col-resizing .data-table.is-resizable tbody td[data-col] { transition:ba
 .bordered-table thead th[data-sticky-edge] { box-shadow:2px 0 0 #c9d8da, 10px 0 14px -14px rgba(20,55,55,.45); }
 .bordered-table tbody tr:last-child td { border-bottom:1px solid #c9d8da; }
 .bordered-table td.empty, .bordered-table tr.add-row-tr td { border:1px solid #c9d8da; }
+.row-choice-date { min-width:116px; max-width:160px; }
+.dataset-sales .row-choice-date { min-width:112px; }
+.dataset-shipments .row-choice-date { border-color:#dbe6e5; background:#fff; }
 </style>
 </head>
 <body data-page-node-id="TJFtovsaPOockICLkd0Llu" class="is-locked">
@@ -4668,6 +4671,24 @@ globalThis.WorkbenchProcurementSeedContacts = [{"id":"tile-2026-01","name":"张�
     });
   }
 
+  function dateDropdownOptions(value) {
+    const current = String(value ?? '').trim();
+    const month = state.filters.month || current.slice(0,7) || new Date().toISOString().slice(0,7);
+    const matched = /^(\d{4})-(\d{2})$/.exec(month);
+    const year = matched ? Number(matched[1]) : new Date().getFullYear();
+    const mon = matched ? Number(matched[2]) : new Date().getMonth() + 1;
+    const days = new Date(year,mon,0).getDate();
+    const prefix = `${year}-${String(mon).padStart(2,'0')}-`;
+    const list = Array.from({length:days},(_,i) => prefix + String(i + 1).padStart(2,'0'));
+    if (current && !list.includes(current)) list.unshift(current);
+    return list;
+  }
+  function dateSelectCell(dataset,record,value) {
+    const current = String(value ?? '').trim();
+    const options = dateDropdownOptions(current);
+    return `<select class="row-choice row-choice-date row-input-date" data-inline-field="date" data-inline-dataset="${dataset}" data-row="${record.n}" aria-label="${escape(recordTitle(record))} ${headingLabel(dataset,'date')}" title="${escape(current || '选择日期')}">${option('','未登记',current)}${options.map(v => option(v,v,current)).join('')}</select>`;
+  }
+
   function dataCell(dataset,record,key,choices) {
     const recordConfig = config[dataset];
     const wide = ['project','site','note','localNote','shipmentRemark'].includes(key);
@@ -4698,7 +4719,8 @@ globalThis.WorkbenchProcurementSeedContacts = [{"id":"tile-2026-01","name":"张�
       else if (key === 'qty' || key === 'freight') {
         value = `<input class="row-input row-input-${key} is-number" type="text" inputmode="decimal" data-inline-field="${key}" data-inline-dataset="shipments" data-row="${record.n}" value="${escape(shownNum)}" aria-label="${escape(recordTitle(record))} ${headingLabel('shipments',key)}" title="${escape(shownNum || `点击填写${headingLabel('shipments',key)}`)}">`;
       }
-      else if (['owner','vehicle','date','project'].includes(key)) value = shipmentChoiceButton(record,key,shown);
+      else if (key === 'date') value = dateSelectCell('shipments',record,shown);
+      else if (['owner','vehicle','project'].includes(key)) value = shipmentChoiceButton(record,key,shown);
       else if (key === 'shipmentRemark') {
         const rawRemark = String(shown ?? '');
         const singleLine = rawRemark.replace(/\s*\r?\n+\s*/g, ' ').trim();
@@ -4723,6 +4745,7 @@ globalThis.WorkbenchProcurementSeedContacts = [{"id":"tile-2026-01","name":"张�
         ? String(Number((numberType[key] === 'percentage' ? rawValue * 100 : rawValue).toFixed(fieldFormat(dataset,key) === 'sourceNumber' ? 10 : 4)))
         : rawValue ?? record.raw?.[key] ?? record.errors?.[key] ?? '';
       if (formOnly) value = escape(shown);
+      else if (key === 'date') value = dateSelectCell(dataset,record,shown);
       else value = `<input class="row-input row-input-${key}${numberType[key] ? ' is-number' : ''}" type="text"${numberType[key] ? ' inputmode="decimal"' : ''} data-inline-field="${key}" data-inline-dataset="${dataset}" data-row="${record.n}" value="${escape(shown)}" aria-label="${escape(recordTitle(record))} ${headingLabel(dataset,key)}" title="${escape(shown)}">`;
     } else if (key === (recordConfig.openField ?? 'project')) {
       value = detailButton(dataset,record,key);
