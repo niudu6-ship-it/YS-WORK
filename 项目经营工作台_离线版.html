@@ -603,6 +603,9 @@ td.num { font-family:var(--digits); font-size:15px; }
 :is(.shipment-owner-trigger,.shipment-vehicle-trigger,.shipment-date-trigger,.shipment-project-trigger,.sales-account-trigger) > span:first-child { display:block; overflow:hidden; text-overflow:ellipsis; }
 .shipment-period-picker.is-owner { width:312px; padding:12px 14px; }
 .shipment-period-picker.is-owner.is-vehicle { width:336px; }
+.shipment-period-picker.is-project { width:480px; padding:14px 16px; }
+.shipment-period-picker.is-project .owner-picker-list { grid-template-columns:repeat(2,minmax(0,1fr)); max-height:320px; }
+.shipment-period-picker.is-project .owner-picker-option { min-height:36px; padding:6px 10px; white-space:normal; overflow:visible; text-overflow:clip; text-align:left; line-height:1.35; word-break:break-word; }
 .owner-picker-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
 .owner-picker-head strong { font-size:13.5px; color:var(--text); }
 .shipment-period-picker .owner-picker-clear { min-height:24px; padding:2px 8px; font-size:12px; color:var(--muted); }
@@ -4248,6 +4251,7 @@ globalThis.WorkbenchProcurementSeedContacts = [{"id":"tile-2026-01","name":"х╝ач
     shipmentPopover.classList.toggle('is-freight',isFreight);
     shipmentPopover.classList.toggle('is-owner',isChoice);
     shipmentPopover.classList.toggle('is-vehicle',choiceField === 'vehicle');
+    shipmentPopover.classList.toggle('is-project',choiceField === 'project');
     const today = new Date(localTime().slice(0,10));
     if (isFreight) {
       const original = sourceRecord('shipments',Number(trigger.dataset.shipmentFreight));
