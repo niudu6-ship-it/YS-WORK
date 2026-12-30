@@ -2,6 +2,8 @@
 
 工作台用于销售、发货、项目应收、采购和员工权限管理。此私有仓库存放完整离线版、线上版源码和预留页。
 
+> 快速打开：[离线版工作台](open-workbench.url)（双击即可）｜[线上工作台](https://ys-work.ccwu.cc/)
+
 | 目录或文件 | 用途 |
 | --- | --- |
 | [apps/online](apps/online/) | 线上前端、登录和权限服务、数据库结构、构建工具及测试。参见[构建说明](apps/online/README.md)和[自托管指南](apps/online/selfhost/README.md)。 |
