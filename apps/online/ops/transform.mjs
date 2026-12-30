@@ -35,6 +35,7 @@ const seedPrefixes = [
   'globalThis.WorkbenchSummaryAttachments = ',
   'globalThis.WorkbenchSeed = ',
   'globalThis.WorkbenchSeedVersion = ',
+  'globalThis.WorkbenchSeedUsers = ',
   'globalThis.WorkbenchKlaxCatalog = ',
   'globalThis.WorkbenchRockCatalogs = ',
   'globalThis.WorkbenchRockCatalogSets = ',
