@@ -9,7 +9,7 @@ if(configured&&(!manifest?.project_id||manifest.d1!=='DB'||manifest.r2!=='BUCKET
 const login=read('ui/login.html');
 const app=read('ui/workbench.html').replace('/* CLOUD_CLIENT */',()=>read('ui/cloud.js')).replace('/* ONLINE_WORKSPACE */',()=>read('ui/online.js'));
 for (const page of [app,login]) for(const m of page.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))new Function(m[1]);
-const modules=['overview','sales','shipping','ar','projectSummary','purchase','notes','sources','settings'].map((key,i)=>({key,caps:['view',...[[],['edit','export'],['edit','delete','export'],['edit','delete','export'],['edit','delete','export'],['edit','export'],['edit','delete','export'],['import'],[]][i]]}));
+const modules=['overview','sales','shipping','ar','projectSummary','purchase','notes','sources','settings'].map((key,i)=>({key,caps:['view',...[[],['edit','delete','export'],['edit','delete','export'],['edit','delete','export'],['edit','delete','export'],['edit','export'],['edit','delete','export'],['import'],[]][i]]}));
 const ship='seq date project number site qty amount summary processing signer signDate owner returnDays shipmentDetailNumber reimburseDate forklift reimburser vehicle freight note payrollMonth shipmentRemark'.split(' ');
 const policy='const MODULES='+JSON.stringify(modules)+', SHIP_COLS='+JSON.stringify(ship);
 const header=policy+', LOGIN_HTML='+JSON.stringify(login)+', APP_HTML='+JSON.stringify(app)+';\n';

@@ -70,7 +70,7 @@ function mergeLedger(key,p,actor,value){
       validateFields(actor,record.ds,before||{},after||{},record.row);
     }else if(key==='deletedReceivables'){
       const record=p.deletions.get(id);
-      check(record&&can(actor,record.source,'delete')&&(record.ds==='shipments'||record.source==='ar'));
+      check(record&&can(actor,record.source,'delete')&&(['shipments','sales'].includes(rowBase(record.ds))||record.source==='ar'));
       valid(after===true&&!before)
     }else if(key==='notes'){
       check(p.notes.has(id)&&can(actor,'notes',after===undefined?'delete':'edit'));
