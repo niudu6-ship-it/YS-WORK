@@ -5949,6 +5949,7 @@ root.WorkbenchMaterialCatalog = {"categories":[],"products":[]};
   }
 
   async function syncShipmentFieldsToSales(row,changes,salesDataset = 'sales',ensureRow = false) {
+    return 0; // 已取消发货管理新增/删除/更改同步到销售日报
     if (!canDo('edit','sales')) return 0;
     const fields = changes === null
       ? Object.fromEntries(shipmentSyncFields.map(field => [field,row[field] ?? row.raw?.[field] ?? row.errors?.[field] ?? null]))
@@ -6002,6 +6003,7 @@ root.WorkbenchMaterialCatalog = {"categories":[],"products":[]};
 
   // 进入2027年发货管理/销售日报时对账：补齐尚未同步（或同步列为空）的2027销售日报行
   async function reconcile2027ShippingSync() {
+    return 0; // 已取消发货管理新增/删除/更改同步到销售日报
     const salesDataset = 'sales2027';
     const groups = new Map();
     for (const raw of receivableBase('shipments2027')) {
@@ -6118,6 +6120,7 @@ root.WorkbenchMaterialCatalog = {"categories":[],"products":[]};
       }
     }
     const finishShipmentSync = async plan => {
+      return 0; // 已取消发货管理新增/删除/更改同步到销售日报
       if (!plan) return 0;
       const { moveFrom,moveTo } = plan;
       if (moveFrom && moveFrom.date && moveFrom.project && moveTo.date && moveTo.project
@@ -6799,6 +6802,7 @@ root.WorkbenchMaterialCatalog = {"categories":[],"products":[]};
   }
 
   async function syncDeleteShipmentSales(targets,shipDataset = 'shipments',salesDataset = 'sales') {
+    return 0; // 已取消发货管理新增/删除/更改同步到销售日报
     if (!canDo('edit','sales')) return 0;
     const groups = new Map();
     for (const row of targets) {
