@@ -3180,7 +3180,7 @@ globalThis.WorkbenchProcurementSeedContacts = [{"id":"tile-2026-01","name":"张�
     settings:{ title:'系统设置', tabs:['employees'], labels:{employees:'员工管理'}, description:'管理工作台注册人账号，按模块、操作类型与数据范围配置使用权限。' },
   };
   const config = {
-    sales:{ label:'项目日报', columns:['date','project','customer','account','owner','qty','amount','summary','receipt','invoice'], totals:['amount','receipt','invoice'], dates:['date'], labels:{qty:'发货数量',summary:'摘要',amount:'发货金额（元）',account:'收款单位'}, note:'项目日报全部列均可在表格中直接修改，改动保存在本机。发货金额、回款和开票金额按有效明细行统计。原表“应收余款”为逐笔记录中的余额，适合查看单条明细。表格上方的横条可左右拖动伸拉查看全部列，日期、项目固定在左侧；拖动表头右侧的竖线可拉伸单列宽度，双击竖线恢复默认。' },
+    sales:{ label:'项目日报', columns:['date','contractId','project','customer','account','owner','summary','receipt','invoice'], totals:['receipt','invoice'], dates:['date'], labels:{qty:'发货数量',summary:'摘要',amount:'发货金额（元）',account:'收款单位'}, note:'项目日报全部列均可在表格中直接修改，改动保存在本机。回款和开票金额按有效明细行统计。原表“应收余款”为逐笔记录中的余额，适合查看单条明细。表格上方的横条可左右拖动伸拉查看全部列，日期、项目固定在左侧；拖动表头右侧的竖线可拉伸单列宽度，双击竖线恢复默认。' },
     retail:{ label:'零售批清', columns:['date','project','customer','receipt','invoice','account'], totals:['receipt','invoice'], dates:['date'] },
     settlements:{ label:'结算', columns:['date','project','contractId','owner','contract','settlement'], totals:['settlement'], dates:['date'] },
     gifts:{ label:'赠送', columns:['date','project','customer','owner','qty','amount','approvalDate'], totals:['amount'], dates:['date'], labels:{owner:'批签人'} },
