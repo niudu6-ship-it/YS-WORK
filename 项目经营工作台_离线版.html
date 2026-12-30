@@ -555,7 +555,7 @@ td.num { font-family:var(--digits); font-size:15px; }
 .dataset-shipments .row-input-summary { min-width:160px; max-width:280px; }
 .dataset-sales .row-input-summary { min-width:140px; }
 .dataset-sales :is(th[data-col="date"],td[data-col="date"]) { min-width:140px; }
-.dataset-sales .row-input-date { min-width:112px; }
+.dataset-sales .row-input-date { min-width:136px; }
 .dataset-shipments .row-input-reimburseDate { min-width:118px; }
 .dataset-shipments .row-input-payrollMonth { min-width:88px; }
 .dataset-shipments .row-input-qty { min-width:86px; font-weight:700; color:#1f527d; }
@@ -1340,9 +1340,8 @@ body.is-col-resizing .data-table.is-resizable tbody td[data-col] { transition:ba
 .bordered-table thead th[data-sticky-edge] { box-shadow:2px 0 0 #c9d8da, 10px 0 14px -14px rgba(20,55,55,.45); }
 .bordered-table tbody tr:last-child td { border-bottom:1px solid #c9d8da; }
 .bordered-table td.empty, .bordered-table tr.add-row-tr td { border:1px solid #c9d8da; }
-.row-choice-date { min-width:116px; max-width:160px; }
-.dataset-sales .row-choice-date { min-width:112px; }
-.dataset-shipments .row-choice-date { border-color:#dbe6e5; background:#fff; }
+.row-input-date { min-width:136px; max-width:170px; padding-inline:6px; }
+.dataset-shipments .row-input-date { border-color:#dbe6e5; background:#fff; }
 </style>
 </head>
 <body data-page-node-id="TJFtovsaPOockICLkd0Llu" class="is-locked">
@@ -4671,22 +4670,11 @@ globalThis.WorkbenchProcurementSeedContacts = [{"id":"tile-2026-01","name":"张�
     });
   }
 
-  function dateDropdownOptions(value) {
-    const current = String(value ?? '').trim();
-    const month = state.filters.month || current.slice(0,7) || new Date().toISOString().slice(0,7);
-    const matched = /^(\d{4})-(\d{2})$/.exec(month);
-    const year = matched ? Number(matched[1]) : new Date().getFullYear();
-    const mon = matched ? Number(matched[2]) : new Date().getMonth() + 1;
-    const days = new Date(year,mon,0).getDate();
-    const prefix = `${year}-${String(mon).padStart(2,'0')}-`;
-    const list = Array.from({length:days},(_,i) => prefix + String(i + 1).padStart(2,'0'));
-    if (current && !list.includes(current)) list.unshift(current);
-    return list;
-  }
   function dateSelectCell(dataset,record,value) {
     const current = String(value ?? '').trim();
-    const options = dateDropdownOptions(current);
-    return `<select class="row-choice row-choice-date row-input-date" data-inline-field="date" data-inline-dataset="${dataset}" data-row="${record.n}" aria-label="${escape(recordTitle(record))} ${headingLabel(dataset,'date')}" title="${escape(current || '选择日期')}">${option('','未登记',current)}${options.map(v => option(v,v,current)).join('')}</select>`;
+    const matched = current.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+    const iso = matched ? `${matched[1]}-${matched[2].padStart(2,'0')}-${matched[3].padStart(2,'0')}` : '';
+    return `<input class="row-input row-input-date" type="date" data-inline-field="date" data-inline-dataset="${dataset}" data-row="${record.n}" value="${escape(iso)}" aria-label="${escape(recordTitle(record))} ${headingLabel(dataset,'date')}" title="${escape(current || '点击日历选择日期')}">`;
   }
 
   function dataCell(dataset,record,key,choices) {
