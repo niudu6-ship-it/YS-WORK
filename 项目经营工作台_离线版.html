@@ -1333,6 +1333,13 @@ body.is-col-resizing .data-table.is-resizable tbody td[data-col] { transition:ba
   .data-table td[data-sticky-edge] { box-shadow:2px 0 0 #e2eded, 10px 0 14px -14px rgba(20,55,55,.45); }
   .data-table thead th[data-sticky-edge] { box-shadow:2px 0 0 #e2eded, 10px 0 14px -14px rgba(20,55,55,.45), inset 0 -1px 0 #d9e4e4; }
 }
+/* 销售日报与发货明细：完整单元格网格边框 */
+.bordered-table { border-collapse:collapse; }
+.bordered-table th, .bordered-table td { border:1px solid #c9d8da; }
+.bordered-table thead th { background:#e7f0f1; box-shadow:none; border-bottom:1px solid #a9c2c6; color:#3d565c; }
+.bordered-table thead th[data-sticky-edge] { box-shadow:2px 0 0 #c9d8da, 10px 0 14px -14px rgba(20,55,55,.45); }
+.bordered-table tbody tr:last-child td { border-bottom:1px solid #c9d8da; }
+.bordered-table td.empty, .bordered-table tr.add-row-tr td { border:1px solid #c9d8da; }
 </style>
 </head>
 <body data-page-node-id="TJFtovsaPOockICLkd0Llu" class="is-locked">
@@ -5012,7 +5019,7 @@ globalThis.WorkbenchProcurementSeedContacts = [{"id":"tile-2026-01","name":"张�
     region.innerHTML = `<div class="table-info${styledTotals && totals.length ? ' summary-line' : ''}" role="status">${summary}${missing > 0 ? `　·　${whole.format(missing)} 条在当前导入中未匹配` : ''}</div>
       ${editable ? `<div class="pager pager-top"><span>${pageLabel}　·　${full ? '全部' : '常用'} ${columns.length} 列</span><div class="page-controls"><div class="selection-bar" id="selection-bar"${selectedCount ? '' : ' hidden'}><span class="selection-count">已选 <strong id="selected-count">${selectedCount}</strong> 条</span>${canDo('delete') ? '<button class="button danger" type="button" data-delete-selected>删除所选</button>' : ''}<button class="button" type="button" data-clear-selection>取消选择</button></div><label>每页 <select id="ar-page-size" aria-label="每页记录数">${[18,30,50].map(size => option(String(size),`${size} 条`,String(pageSize))).join('')}</select></label>${pageButtons(pages,'top')}</div></div>` : ''}
       ${editable || resizable ? '<div class="field-scroll" tabindex="0" aria-label="左右拖动查看全部列" hidden><div></div></div>' : ''}
-      <div class="table-wrap" tabindex="0" aria-label="${escape(category?.name ?? table.label)}数据表"><table class="data-table dataset-${dataset}${editable ? ' editable-table' : ''}${editable && full ? ' full-fields-table' : ''}${resizable ? ' is-resizable' : ''}"${resizable ? ` data-resize-dataset="${dataset}"` : ''}><thead><tr>${editable ? `<th scope="col" class="select-column"><input type="checkbox" class="row-select" id="select-all-visible" aria-label="全选当前页"${allVisibleSelected ? ' checked' : ''}${visible.length ? '' : ' disabled'}></th>` : ''}${columns.map(key => `<th scope="col" data-col="${escape(key)}" class="${tableColumnClass(dataset,key)}">${escape(headingLabel(dataset,key))}${resizable ? `<span class="col-resize-handle" data-col-resize="${escape(key)}" role="separator" aria-orientation="vertical" aria-label="拖动调整「${escape(headingLabel(dataset,key))}」列宽，双击恢复默认" title="拖动调整列宽，双击恢复默认"></span>` : ''}</th>`).join('')}${rowActions ? '<th scope="col">操作</th>' : ''}</tr></thead>
+      <div class="table-wrap" tabindex="0" aria-label="${escape(category?.name ?? table.label)}数据表"><table class="data-table dataset-${dataset}${editable ? ' editable-table' : ''}${editable && full ? ' full-fields-table' : ''}${resizable ? ' is-resizable' : ''}${isSalesView(state.view) || isShippingView(state.view) ? ' bordered-table' : ''}"${resizable ? ` data-resize-dataset="${dataset}"` : ''}><thead><tr>${editable ? `<th scope="col" class="select-column"><input type="checkbox" class="row-select" id="select-all-visible" aria-label="全选当前页"${allVisibleSelected ? ' checked' : ''}${visible.length ? '' : ' disabled'}></th>` : ''}${columns.map(key => `<th scope="col" data-col="${escape(key)}" class="${tableColumnClass(dataset,key)}">${escape(headingLabel(dataset,key))}${resizable ? `<span class="col-resize-handle" data-col-resize="${escape(key)}" role="separator" aria-orientation="vertical" aria-label="拖动调整「${escape(headingLabel(dataset,key))}」列宽，双击恢复默认" title="拖动调整列宽，双击恢复默认"></span>` : ''}</th>`).join('')}${rowActions ? '<th scope="col">操作</th>' : ''}</tr></thead>
       <tbody>${visible.map(record => {
         const selected = editable ? state.selected.has(record.n) : (dataset === 'shipments' && state.activeShipmentRow === record.n);
         const rowClasses = [selected ? 'is-selected' : '',record.local ? 'is-new-row' : ''].filter(Boolean).join(' ');
@@ -7536,20 +7543,85 @@ globalThis.WorkbenchProcurementSeedContacts = [{"id":"tile-2026-01","name":"张�
   function xlsxEscape(text) {
     return String(text).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
+  function xlsxTextWidth(value) {
+    let width = 0;
+    for (const char of String(value ?? '')) width += /[\u2e80-\uffff]/.test(char) ? 2 : 1;
+    return width;
+  }
   function downloadExcel(filename,rows) {
     const enc = new TextEncoder();
-    const sheetRows = rows.map((row,ri) => `<row r="${ri + 1}">${row.map((value,ci) => {
-      const ref = xlsxCellRef(ri + 1,ci);
-      if (typeof value === 'number' && Number.isFinite(value)) return `<c r="${ref}"><v>${value}</v></c>`;
-      const text = String(value ?? '');
-      return text === '' ? '' : `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xlsxEscape(text)}</t></is></c>`;
-    }).join('')}</row>`).join('');
+    const colCount = rows.reduce((max,row) => Math.max(max,row.length), 0);
+    const colWidths = Array.from({length:colCount}, (_,ci) => Math.min(46, Math.max(10,
+      rows.reduce((w,row) => Math.max(w, xlsxTextWidth(row[ci]) + 3), 10))));
+    const sheetRows = rows.map((row,ri) => {
+      const r = ri + 1;
+      let maxLines = 1;
+      const cells = Array.from({length:colCount}, (_,ci) => {
+        const ref = xlsxCellRef(r,ci);
+        const value = row[ci];
+        const style = ri === 0 ? 1 : (typeof value === 'number' && Number.isFinite(value) ? 3 : 2);
+        if (ri > 0) {
+          const lines = Math.ceil(xlsxTextWidth(value) / Math.max(1, colWidths[ci] - 2));
+          maxLines = Math.max(maxLines, Math.min(4, lines));
+        }
+        if (typeof value === 'number' && Number.isFinite(value)) return `<c r="${ref}" s="${style}"><v>${value}</v></c>`;
+        const text = String(value ?? '');
+        if (text === '') return `<c r="${ref}" s="${style}"/>`;
+        return `<c r="${ref}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${xlsxEscape(text)}</t></is></c>`;
+      }).join('');
+      const height = ri === 0 ? 30 : Math.min(96, 23 + Math.max(0,maxLines - 1) * 16);
+      return `<row r="${r}" ht="${height}" customHeight="1">${cells}</row>`;
+    }).join('');
+    const colsXml = colCount ? `<cols>${colWidths.map((w,ci) => `<col min="${ci + 1}" max="${ci + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>` : '';
+    const lastCell = rows.length && colCount ? xlsxCellRef(rows.length,colCount - 1) : 'A1';
+    const stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+      + '<fonts count="2">'
+      + '<font><sz val="11"/><color rgb="FF243C42"/><name val="微软雅黑"/><family val="2"/></font>'
+      + '<font><b/><sz val="11"/><color rgb="FF1F3B40"/><name val="微软雅黑"/><family val="2"/></font>'
+      + '</fonts>'
+      + '<fills count="3">'
+      + '<fill><patternFill patternType="none"/></fill>'
+      + '<fill><patternFill patternType="gray125"/></fill>'
+      + '<fill><patternFill patternType="solid"><fgColor rgb="FFE7F0F1"/><bgColor indexed="64"/></patternFill></fill>'
+      + '</fills>'
+      + '<borders count="2">'
+      + '<border><left/><right/><top/><bottom/><diagonal/></border>'
+      + '<border>'
+      + '<left style="thin"><color rgb="FFB9C9CC"/></left>'
+      + '<right style="thin"><color rgb="FFB9C9CC"/></right>'
+      + '<top style="thin"><color rgb="FFB9C9CC"/></top>'
+      + '<bottom style="thin"><color rgb="FFB9C9CC"/></bottom>'
+      + '<diagonal/>'
+      + '</border>'
+      + '</borders>'
+      + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+      + '<cellXfs count="4">'
+      + '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+      + '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+      + '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>'
+      + '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center" wrapText="1"/></xf>'
+      + '</cellXfs>'
+      + '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
+      + '<dxfs count="0"/>'
+      + '<tableStyles count="0" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleLight16"/>'
+      + '</styleSheet>';
+    const sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+      + '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews>'
+      + '<sheetFormatPr defaultRowHeight="23"/>'
+      + colsXml
+      + `<sheetData>${sheetRows}</sheetData>`
+      + `<autoFilter ref="A1:${lastCell}"/>`
+      + '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.2" footer="0.2"/>'
+      + '</worksheet>';
     const files = [
-      ['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
+      ['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
       ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
       ['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>'],
-      ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
-      ['xl/worksheets/sheet1.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${sheetRows}</sheetData></worksheet>`],
+      ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+      ['xl/styles.xml',stylesXml],
+      ['xl/worksheets/sheet1.xml',sheetXml],
     ];
     const crcTable = new Uint32Array(256);
     for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); crcTable[n] = c >>> 0; }
