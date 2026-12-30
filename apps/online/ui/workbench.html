@@ -6757,9 +6757,10 @@ root.WorkbenchMaterialCatalog = {"categories":[],"products":[]};
       return;
     }
     const user = currentSystemUser();
-    const scopedOwner = !user.builtIn && user.dataScope === 'self' ? user.name : '';
+    const scopedOwner = !user.builtIn && user.dataScope === 'self' ? user.name
+      : (!user.builtIn && user.dataScope === 'custom' && (user.allowedOwners ?? []).length ? user.allowedOwners[0] : '');
     const row = {
-      n: -Date.now(),
+      n: -(Date.now() * 10 + Math.floor(Math.random() * 10)),
       local: true,
       dataset: storageKey,
       status: '进行中/未结算',
@@ -6769,8 +6770,8 @@ root.WorkbenchMaterialCatalog = {"categories":[],"products":[]};
     };
     try {
       newReceivables = await updateLocalChanges(newReceivablesKey,[],latest => [{ ...row },...latest]);
-    } catch {
-      toast('未能同步到服务器，新增行未保存。');
+    } catch (error) {
+      toast('新增行未保存：' + (error?.message || '未能同步到服务器'));
       return;
     }
     state.categoryId = null;

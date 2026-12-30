@@ -408,7 +408,7 @@ once(
 );
 once(
   '      n: Math.min(0,...newReceivables.map(record => record.n)) - 1,',
-  '      n: -Date.now(),',
+  '      n: -(Date.now() * 10 + Math.floor(Math.random() * 10)),',
   'local row id'
 );
 once(

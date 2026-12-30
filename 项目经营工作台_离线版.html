@@ -7153,7 +7153,8 @@ globalThis.WorkbenchProcurementSeedContacts = [{"id":"tile-2026-01","name":"张�
       return;
     }
     const user = currentSystemUser();
-    const scopedOwner = !user.builtIn && user.dataScope === 'self' ? user.name : '';
+    const scopedOwner = !user.builtIn && user.dataScope === 'self' ? user.name
+      : (!user.builtIn && user.dataScope === 'custom' && (user.allowedOwners ?? []).length ? user.allowedOwners[0] : '');
     const row = {
       n: Math.min(0,...newReceivables.map(record => record.n)) - 1,
       local: true,
@@ -7165,8 +7166,8 @@ globalThis.WorkbenchProcurementSeedContacts = [{"id":"tile-2026-01","name":"张�
     };
     try {
       newReceivables = await updateLocalChanges(newReceivablesKey,[],latest => [{ ...row },...latest]);
-    } catch {
-      toast('浏览器存储不可用，新增行未保存。');
+    } catch (error) {
+      toast('新增行未保存：' + (error?.message || '浏览器存储不可用'));
       return;
     }
     state.categoryId = null;

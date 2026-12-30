@@ -98,10 +98,13 @@ function mergeReceivables(p,actor,value){
     const {local:wasLocal,n:oldN,dataset:oldDs,...old}=prev||{};
     const {local:isLocal,n:newN,dataset:newDs,...patch}=r;
     const allowed=new Set([...fieldsFor(ds).split(' '),'status']);
+    // A new row's automatic defaults (owner/seq/date/status) are not a manual edit
+    // of locked shipping columns; editing an existing row stays fully locked.
+    const autoDefaults=prev?new Set():new Set(['owner','seq','date','status']);
     for(const field of keysChanged(old,patch)){
       valid(allowed.has(field));
       if(Object.hasOwn(patch,field))valid(simple(patch[field]));
-      if(mod==='shipping'){
+      if(mod==='shipping'&&!autoDefaults.has(field)){
         const col=field.startsWith('freight')&&field!=='freight'?'note':field;
         check(!actor.modulePerms.shipping?.lockedFields?.includes(col),403,'该发货列已由管理员锁定。');
       }
